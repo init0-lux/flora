@@ -1,0 +1,201 @@
+.chart,
+.panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.chartMeta,
+.controls,
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  min-width: 0;
+}
+
+.chartMeta,
+.legend {
+  justify-content: space-between;
+  margin-top: 0.65rem;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.control select,
+.control input,
+.controls button {
+  min-height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.25rem 0.5rem;
+}
+
+.control select {
+  max-width: min(14rem, 62vw);
+}
+
+.control input {
+  width: 7rem;
+}
+
+.controls button:disabled {
+  opacity: 0.55;
+}
+
+.chartOverflow {
+  overflow-x: auto;
+  margin-top: 0.7rem;
+  scrollbar-width: thin;
+  padding: 0.2rem;
+}
+
+.bars {
+  display: grid;
+  width: 100%;
+}
+
+.bars button {
+  min-width: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  text-align: center;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.bars button[aria-pressed="true"] {
+  border-color: var(--spot);
+  background: var(--wash);
+}
+
+.chart :is(button, select, input, summary, a):focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+}
+
+.barTrack {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 5.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar,
+.partial {
+  width: min(68%, 2.75rem);
+  background: var(--spot);
+  border-radius: 0.2rem 0.2rem 0 0;
+}
+
+.partial {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--spot) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.tick {
+  display: block;
+  padding: 0.3rem 0;
+  font: 0.65rem var(--mono);
+}
+
+.legend,
+.values,
+.chartMeta,
+.records {
+  font-size: 0.88rem;
+}
+
+.values {
+  margin-top: 0.8rem;
+}
+
+.values ul {
+  max-height: 11rem;
+  overflow: auto;
+  list-style: none;
+  padding: 0.25rem 0;
+}
+
+.values li,
+.records li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.excluded {
+  opacity: 0.55;
+}
+
+.network {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--line);
+}
+
+.stats > div {
+  padding: 0.8rem;
+  background: var(--surface);
+}
+
+.stats dt {
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+
+.stats dd {
+  margin: 0.25rem 0 0;
+}
+
+.stats dd:first-of-type {
+  font: 1.4rem var(--mono);
+}
+
+.stats dd:global(.muted) {
+  font-size: 0.8rem;
+}
+
+.records {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.records li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+
+@media (max-width: 40rem) {
+  .chart :global(.sectionTitle) {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}

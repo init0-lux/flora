@@ -1,0 +1,90 @@
+.bloom {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fingerprint {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+.trigger,
+.close {
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.trigger {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.trigger:hover {
+  border-color: var(--spot);
+}
+
+.trigger:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+}
+
+.fingerprint svg {
+  display: block;
+  width: 100%;
+}
+
+.dialog {
+  width: min(24rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(15 22 16 / 0.55);
+}
+
+.dialog h2 {
+  margin: 0 0 1rem;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+}
+
+.dialog > svg {
+  width: min(12rem, 100%);
+  margin: 1rem auto;
+}
+
+.dialog code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.dialog p {
+  margin: 0.75rem 0 0;
+  color: var(--less);
+  font-size: 0.875rem;
+}
+
+.close {
+  float: right;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--surface);
+}

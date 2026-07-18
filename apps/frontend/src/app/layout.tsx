@@ -1,47 +1,21 @@
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import { Providers } from "@/lib/providers";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/source-serif-4/wght-italic.css";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-
-const inter = Inter({
-    variable: "--font-sans",
-    subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-    variable: "--font-mono",
-    subsets: ["latin"],
-});
-
-export const metadata: Metadata = {
-    title: {
-        template: "%s | FLO Explorer",
-        default: "FLO Explorer — Blockchain Explorer",
-    },
-    description:
-        "Explore the FLO blockchain. Search for transactions, addresses, blocks, and monitor network health.",
+import { Providers } from "@/lib/providers";
+export const metadata = {
+  title: "Flora · FLO blockchain explorer",
+  description:
+    "Explore a historical window of the FLO blockchain. Follow transfers, read messages and inspect blocks with Flora.",
+  referrer: "no-referrer",
 };
-
-export default function RootLayout({
-    children,
-}: Readonly<{
-    children: React.ReactNode;
-}>) {
-    return (
-        <html
-            lang="en"
-            className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
-            suppressHydrationWarning
-        >
-            <body className="min-h-full flex flex-col">
-                <Providers>
-                    <Header />
-                    <main className="flex-1">{children}</main>
-                    <Footer />
-                </Providers>
-            </body>
-        </html>
-    );
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
 }
