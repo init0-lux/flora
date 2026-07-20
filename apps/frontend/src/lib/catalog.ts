@@ -8,7 +8,7 @@ import {
   demoID,
 } from "./snapshot";
 const editions = new Map<string, Explorer>();
-const sources: Record<string, () => Source> = {
+export const sources: Record<string, () => Source> = {
   [demoID]: garden,
   [mainID]: () => primary as Source,
 };
