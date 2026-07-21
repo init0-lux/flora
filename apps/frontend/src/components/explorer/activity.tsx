@@ -377,8 +377,9 @@ export function Timeline({
       </div>
       <div className={styles.chartMeta}>
         <p className="muted">
-          Heights {visible[0]?.height}–{visible.at(-1)?.height} · height order ·
-          bars show transactions. Dimmed blocks are outside the filters.
+          Heights {quantity(visible[0].height)}–
+          {quantity(visible.at(-1)!.height)} · height order · bars show
+          transactions. Dimmed blocks are outside the filters.
         </p>
         <form
           className={styles.controls}

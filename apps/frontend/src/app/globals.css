@@ -841,3 +841,198 @@ a.teaser:hover {
     scroll-behavior: auto !important;
   }
 }
+.crumb,
+.actions,
+.fullId,
+.tabs,
+.entry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.crumb {
+  font-size: 0.86rem;
+  margin-bottom: 1.15rem;
+}
+.crumb button {
+  border-right: 1px solid var(--line);
+  padding-right: 0.8rem;
+  margin-right: 0.3rem;
+}
+.fullId {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-block: 8px;
+}
+.fullId code {
+  font-size: 0.96rem;
+  min-width: 0;
+}
+.fullId .icon {
+  flex: none;
+}
+.idLink {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  max-width: 100%;
+}
+.idLink button {
+  width: 25px;
+  min-height: 32px;
+  color: var(--less);
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+.idLink button:hover {
+  background: var(--wash);
+}
+.idLink a {
+  white-space: nowrap;
+}
+.tabs {
+  gap: 4px 24px;
+  border-bottom: 1px solid var(--line);
+  margin-block: 20px;
+}
+.tabs button {
+  min-height: 44px;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  color: var(--less);
+}
+.tabs button[aria-selected="true"] {
+  border-color: var(--spot);
+  color: var(--ink);
+}
+.entry {
+  border-top: 1px solid var(--line);
+  padding-block: 0.8rem;
+}
+.entry a,
+.entry > span {
+  flex: 1 1 350px;
+  min-width: 0;
+}
+.actions [aria-pressed="true"] {
+  background: var(--wash);
+}
+@media (max-width: 600px) {
+  .actions {
+    gap: 5px;
+  }
+  .actions .button {
+    font-size: 0.78rem;
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  .tabs {
+    gap: 0 14px;
+  }
+  .fullId code {
+    font-size: 0.825rem;
+  }
+  .idLink {
+    font-size: 0.86rem;
+  }
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.stats dd.muted {
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+.records
+  td:is(
+    [data-label^="Total outputs"],
+    [data-label^="Fee"],
+    [data-label="Net change"],
+    [data-label^="Value"]
+  ) {
+  text-align: right;
+}
+@media (max-width: 930px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats dd {
+    font-size: 0.965rem;
+  }
+}
+@media (max-width: 767px) {
+  main table.records,
+  main table.records tbody {
+    display: block;
+    width: 100%;
+  }
+  main .records thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  main .records tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 12px;
+    border-bottom: 1px solid var(--line);
+    padding: 12px;
+  }
+  main .records tr :is(td, th) {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    white-space: normal;
+    font-size: 0.845rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  main .records tbody tr td[data-label]:before {
+    content: attr(data-label);
+    display: block;
+    color: var(--less);
+    font:
+      400 0.75rem/1.5 "Inter Variable",
+      sans-serif;
+  }
+  main
+    .records
+    tbody
+    tr
+    td:is(
+      [data-label^="Transaction ID"],
+      [data-label="Transaction"],
+      [data-label="Outpoint"],
+      [data-label="Block hash"]
+    ),
+  main .records tbody tr th {
+    grid-column: 1/-1;
+  }
+  main .records tr .idLink {
+    font-size: 0.85rem;
+  }
+  main .records tr .idLink button {
+    min-height: 32px;
+  }
+  main .records tbody tr:last-child {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 480px) {
+  .stats {
+    gap: 14px;
+  }
+  .stats dd {
+    font-size: 0.88rem;
+  }
+  .stats dt {
+    font-size: 0.78rem;
+  }
+  .identity .sectionTitle {
+    gap: 12px;
+  }
+}

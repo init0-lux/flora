@@ -44,13 +44,11 @@ export function SearchField({
     { label: "Snapshot details", value: db.manifest.id, path: "/snapshot" },
   ];
   const visits = prefs.history
-    ? recent
-        .slice(0, 3)
-        .map((p) => ({
-          label: "Recent " + p.split("/")[0],
-          path: "/" + p,
-          value: shorten(p.split("/")[1]),
-        }))
+    ? recent.slice(0, 3).map((p) => ({
+        label: "Recent " + p.split("/")[0],
+        path: "/" + p,
+        value: shorten(p.split("/")[1]),
+      }))
     : [];
   const rows = value.trim()
     ? [
@@ -73,7 +71,25 @@ export function SearchField({
     focus(false);
     submit(false);
     select(-1);
-    router.push(href(hit.path));
+    const path = href(hit.path);
+    router.push(path);
+    const target = new URL(
+      (process.env.NEXT_PUBLIC_BASE_PATH || "") + path,
+      location.origin,
+    );
+    let frames = 0;
+    function focusRecord() {
+      const el =
+        target.pathname === location.pathname &&
+        (target.hash
+          ? document.getElementById(target.hash.slice(1))
+          : document.querySelector("main h1"));
+      if (el instanceof HTMLElement) {
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+      } else if (++frames < 120) requestAnimationFrame(focusRecord);
+    }
+    requestAnimationFrame(focusRecord);
   }
   const visible = active && (palette || rows.length > 0 || submitted);
   return (

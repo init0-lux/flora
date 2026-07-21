@@ -1,0 +1,148 @@
+.collection {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.toolbar,
+.chips,
+.pagination,
+.pagination form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.toolbar label,
+.pagination label,
+.filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--less);
+  font-size: 0.875rem;
+  min-width: 0;
+}
+
+.toolbar button,
+.chips button,
+.pagination button,
+.export summary,
+.exportPanel button,
+.collection select,
+.collection input {
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding: 0.38rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.collection button,
+.collection select,
+.export summary {
+  cursor: pointer;
+}
+
+.collection button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.collection button:enabled:hover,
+.export summary:hover {
+  border-color: var(--spot);
+}
+
+.collection :is(button, input, select, summary):focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+}
+
+.chips button {
+  min-height: 2.1rem;
+  overflow-wrap: anywhere;
+}
+
+.filters {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  background: var(--wash);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.65rem;
+}
+
+.fields label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.fields input,
+.fields select {
+  min-width: 0;
+  width: 100%;
+}
+
+.count,
+.pagination form span {
+  color: var(--less);
+  font-size: 0.85rem;
+}
+
+.pagination {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.pagination input {
+  width: 4.25rem;
+}
+
+.export {
+  margin-left: auto;
+  position: relative;
+}
+
+.export summary {
+  display: list-item;
+  line-height: 1.65rem;
+}
+
+.exportPanel {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 2;
+  min-width: 12rem;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.55rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+
+@media (max-width: 35rem) {
+  .export {
+    margin-left: 0;
+  }
+
+  .exportPanel {
+    position: static;
+    min-width: 0;
+  }
+
+  .collection :is(button, select, input, summary) {
+    min-height: 2.75rem;
+  }
+}

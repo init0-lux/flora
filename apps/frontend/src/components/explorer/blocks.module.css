@@ -1,0 +1,98 @@
+.tableOverflow {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  padding: 0.85rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead {
+  background: var(--wash);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table tbody tr:focus-within,
+.table tbody tr:hover {
+  background: var(--wash);
+}
+
+:global(.compact) .table td,
+:global(.compact) .table th {
+  padding-block: 0.45rem;
+}
+
+.neighbors {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+}
+
+.technical {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.technical summary {
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+}
+
+.technical dl {
+  margin: 0;
+}
+
+.technical dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 22%) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.7rem 1rem;
+}
+
+.technical dd {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.technicalValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.technicalValue code {
+  font-family: var(--mono);
+}
+
+@media (max-width: 32rem) {
+  .technical dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

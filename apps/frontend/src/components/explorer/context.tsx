@@ -22,7 +22,7 @@ const defaults = {
   base: false,
   history: false,
 };
-type Prefs = typeof defaults;
+
 export type Panel = "search" | "settings" | "menu" | null;
 type Notice = { text: string; undo?: () => void };
 function useLocal<T>(key: string, fallback: T) {
