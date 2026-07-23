@@ -1,0 +1,199 @@
+.meta,
+.controls,
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.meta {
+  color: var(--less);
+}
+
+.confirmed,
+.scriptType {
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.12rem 0.42rem;
+  font-size: 0.78rem;
+}
+
+.confirmed {
+  background: var(--wash);
+  color: var(--ink);
+}
+.scriptType {
+  background: var(--wash);
+}
+.reference {
+  display: block;
+  color: var(--less);
+  font-size: 0.8rem;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.46fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 3rem;
+  text-align: center;
+  color: var(--spot);
+}
+
+.center div {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1rem 0.6rem;
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.center p {
+  color: var(--less);
+  margin: 0.35rem 0 0.15rem;
+  font-size: 0.86rem;
+}
+.center svg {
+  flex-shrink: 0;
+}
+.ledger {
+  min-width: 0;
+}
+.ledger h2 {
+  font-size: 1.3rem;
+}
+.ledger h2 span {
+  margin-inline-start: 0.25rem;
+  color: var(--less);
+  font: 0.82rem var(--mono);
+}
+
+.rows {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+}
+
+.rows li {
+  scroll-margin-block-start: 9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.85rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.rows li:target {
+  outline: 2px solid var(--spot);
+  outline-offset: -2px;
+  background: var(--wash);
+}
+
+.rows p {
+  margin: 0.6rem 0;
+}
+.rowHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.rowHeader h3 {
+  margin: 0;
+  font-size: 1.04rem;
+}
+.addresses,
+.outpoint {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  min-width: 0;
+}
+.outpoint > span:first-child,
+.unspent {
+  color: var(--less);
+  font-size: 0.85rem;
+}
+.outpoint button {
+  justify-self: start;
+}
+.hash {
+  overflow-wrap: anywhere;
+}
+
+.field {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.field summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--spot);
+  font-size: 0.88rem;
+}
+.field pre {
+  max-height: 22rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.75rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.jump {
+  font-size: 0.85rem;
+}
+.jump input {
+  width: 5.5rem;
+  padding: 0.4rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+}
+.controls {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 780px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .center {
+    flex-direction: column;
+    margin-top: 0;
+  }
+  .center svg {
+    transform: rotate(90deg);
+  }
+  .center div {
+    padding: 0.65rem 1.25rem;
+  }
+}
+
+.flow:has(li:target) .center svg {
+  color: var(--less);
+}
+.flow:has(li[id^="input-"]:target) .center svg:first-child,
+.flow:has(li[id^="output-"]:target) .center svg:last-child {
+  color: var(--spot);
+  stroke-width: 3;
+}
