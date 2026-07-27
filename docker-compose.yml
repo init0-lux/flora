@@ -117,13 +117,9 @@ services:
   frontend:
     build:
       context: apps/frontend
-      dockerfile: ../../deployments/docker/Dockerfile.frontend
+      dockerfile: Dockerfile.demo
     ports:
-      - "3000:3000"
-    environment:
-      NEXT_PUBLIC_API_URL: http://api:3099
-    depends_on:
-      - api
+      - "3000:8080"
     logging: *default-logging
     restart: unless-stopped
 

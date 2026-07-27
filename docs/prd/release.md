@@ -64,7 +64,7 @@ Provide capability-gated reads for message lists, series, address history, datas
 | Mempool | Reconcile restart, failure to publish, disappearance and confirmed inclusion. Never treat missing fee as zero. Show the observation's age |
 | Read API | Contract tests against indexed fixtures. No false successful empties. Bounded queries and exports. Stable pages under concurrent catch-up. Compare response counts to SQL |
 | Cache and observability | Redis remains optional until justified. If enabled, invalidate affected state on reorg. Verify structured logs, request latency, lag, processing errors, throughput and restore time |
-| [Gateway](../../deployments/docker/nginx.conf) and [containers](../../docker-compose.yml) | Test actual network paths between services, browser origin, parameterized search limits, health checks, private service ports, TLS termination, migrations and clean startup. Align [frontend image](../../deployments/docker/Dockerfile.frontend) with [build output](../../apps/frontend/next.config.ts) |
+| [Gateway](../../deployments/docker/nginx.conf) and [containers](../../docker-compose.yml) | Test actual network paths between services, browser origin, parameterized search limits, health checks, private service ports, TLS termination, migrations and clean startup. Align [frontend image](../../apps/frontend/Dockerfile.demo) with [build output](../../apps/frontend/next.config.ts) |
 
 ### Open-source delivery
 
