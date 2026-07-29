@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUpRight, GitBranch } from "lucide-react";
+import { ArrowUpRight, GitBranch } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./trace.module.css";
 import type { TraceData, TraceLink, TraceRecord } from "./types";
 
@@ -246,13 +246,111 @@ export function TracePanel(props: TracePanelProps) {
             {query.data.coverage} · Parser {query.data.parserVersion}
           </p>
           {coverageHref && (
-            <Link href={coverageHref}>
+            <Link prefetch={false} href={coverageHref}>
               Snapshot coverage <ArrowUpRight aria-hidden="true" size={13} />
             </Link>
           )}
         </footer>
       )}
     </section>
+  );
+}
+
+function TraceGraph({
+  records,
+  links,
+  selected,
+  activeBranch,
+  inspect,
+}: {
+  records: TraceRecord[];
+  links: TraceLink[];
+  selected?: string;
+  activeBranch: string | null;
+  inspect: (id: string, branch?: string) => void;
+}) {
+  const positions = new Map(records.map((record, index) => [record.id, index]));
+  const parent = new Map<string, TraceLink>();
+  const children = new Map<string, string[]>();
+
+  // Place each record under its first visible earlier reference. Other
+  // references remain available in the record inspector.
+  for (const link of links) {
+    const from = positions.get(link.from);
+    const to = positions.get(link.to);
+    if (
+      from === undefined ||
+      to === undefined ||
+      from >= to ||
+      parent.has(link.to)
+    )
+      continue;
+    parent.set(link.to, link);
+  }
+  for (const { id } of records) {
+    const link = parent.get(id);
+    if (!link) continue;
+    const siblings = children.get(link.from) ?? [];
+    siblings.push(id);
+    children.set(link.from, siblings);
+  }
+
+  const nodes = new Map<string, ReactNode>();
+  const roots: ReactNode[] = [];
+  for (const record of [...records].reverse()) {
+    const link = parent.get(record.id);
+    const siblings = link ? (children.get(link.from) ?? []) : [];
+    const fork = siblings.length > 1;
+    const expanded = fork && activeBranch === record.id;
+    const descendants = children.get(record.id);
+    const node = (
+      <li key={record.id} className={styles.graphNode}>
+        <button
+          type="button"
+          className={styles.nodeButton}
+          aria-current={selected === record.id ? "true" : undefined}
+          aria-expanded={fork ? expanded : undefined}
+          onClick={() =>
+            expanded
+              ? updateTrace({ branch: undefined })
+              : inspect(record.id, fork ? record.id : undefined)
+          }
+        >
+          <span className={styles.nodeTitle}>
+            {fork && (
+              <span className={styles.branchLabel}>
+                Branch {siblings.indexOf(record.id) + 1}
+              </span>
+            )}
+            <strong>{record.operation}</strong>
+          </span>
+          <span className={styles.nodeMeta}>
+            <span>Block {record.height}</span>
+            <code>{shortId(record.id)}</code>
+          </span>
+        </button>
+        {link && (!fork || expanded) && (
+          <p className={styles.edgeEvidence}>{link.evidence}</p>
+        )}
+        {descendants && (
+          <ol className={styles.branches} role="list">
+            {descendants.map((id) => nodes.get(id))}
+          </ol>
+        )}
+      </li>
+    );
+    nodes.set(record.id, node);
+    if (!link) roots.push(node);
+  }
+
+  return (
+    <div className={styles.graph}>
+      <h3>Application references</h3>
+      <p className={styles.graphCaption}>Earlier to later records</p>
+      <ol className={styles.roots} role="list">
+        {roots.reverse()}
+      </ol>
+    </div>
   );
 }
 
@@ -375,7 +473,7 @@ function TraceHistory({
   return (
     <>
       {accountHref && (
-        <Link href={accountHref}>
+        <Link prefetch={false} href={accountHref}>
           Open account history <ArrowUpRight aria-hidden="true" size={13} />
         </Link>
       )}
@@ -550,7 +648,7 @@ function TraceHistory({
                         </p>
                       ))}
                       {scope === "account" && !record.earlierContext && (
-                        <Link href={traceHref(record)}>
+                        <Link prefetch={false} href={traceHref(record)}>
                           Follow record{" "}
                           <ArrowUpRight aria-hidden="true" size={13} />
                         </Link>
@@ -560,61 +658,13 @@ function TraceHistory({
                 })}
               </ol>
             ) : (
-              <div className={styles.graph}>
-                <h3>Application references</h3>
-                <p>Earlier to later records</p>
-                {visible.map((record) => {
-                  const edges = data.links.filter(
-                    (link) =>
-                      link.from === record.id &&
-                      visible.some((item) => item.id === link.to),
-                  );
-                  const forks = edges.length > 1;
-                  return (
-                    <div className={styles.graphRow} key={record.id}>
-                      <button
-                        type="button"
-                        aria-current={
-                          chosen?.id === record.id ? "true" : undefined
-                        }
-                        onClick={() => inspect(record.id)}
-                      >
-                        {record.operation} · {shortId(record.id)}
-                      </button>
-                      {edges.length > 0 && (
-                        <ul className={styles.branches}>
-                          {edges.map((link, index) => (
-                            <li key={link.to}>
-                              <ArrowDown size={14} aria-hidden="true" />
-                              <button
-                                type="button"
-                                aria-expanded={
-                                  forks ? activeBranch === link.to : undefined
-                                }
-                                onClick={() =>
-                                  forks && activeBranch === link.to
-                                    ? updateTrace({ branch: undefined })
-                                    : inspect(
-                                        link.to,
-                                        forks ? link.to : undefined,
-                                      )
-                                }
-                              >
-                                {forks ? `Branch ${index + 1} · ` : ""}
-                                {byId.get(link.to)?.operation} ·{" "}
-                                {shortId(link.to)}
-                              </button>
-                              {(!forks || activeBranch === link.to) && (
-                                <p>{link.evidence}</p>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <TraceGraph
+                records={visible}
+                links={data.links}
+                selected={chosen?.id}
+                activeBranch={activeBranch}
+                inspect={inspect}
+              />
             )}
           </div>
           {chosen && (
@@ -635,13 +685,13 @@ function TraceHistory({
               <p className={styles.hash}>{chosen.id}</p>
               <div className={styles.controls}>
                 {!chosen.earlierContext && (
-                  <Link href={transactionHref(chosen.id)}>
+                  <Link prefetch={false} href={transactionHref(chosen.id)}>
                     Source transaction{" "}
                     <ArrowUpRight aria-hidden="true" size={13} />
                   </Link>
                 )}
                 {scope === "account" && !chosen.earlierContext && (
-                  <Link href={traceHref(chosen)}>
+                  <Link prefetch={false} href={traceHref(chosen)}>
                     Follow record <ArrowUpRight aria-hidden="true" size={13} />
                   </Link>
                 )}

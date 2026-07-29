@@ -62,3 +62,14 @@ test("example links identify the message and message searches are scoped by edit
   messageSearch.set("search-test-a", "");
   assert.equal(messageSearch.get("search-test-a"), "");
 });
+
+test("a 64-digit collision offers both records without coercing to a height", () => {
+  const id = "1".repeat(64);
+  const db = indexSource(garden());
+  db.byHash.set(id, { ...db.blocks[0], hash: id });
+  db.transactions.set(id, { ...db.txs[0], txid: id });
+  assert.deepEqual(
+    resolve(db, id).exact.map((h) => h.path),
+    ["/tx/" + id, "/block/" + id],
+  );
+});

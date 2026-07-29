@@ -34,6 +34,7 @@ export function restore() {
   let frame = 0;
   if (last?.origin === location.href) {
     visits.pop();
+    if (/^#(input|output)-[0-9]+$/.test(location.hash)) return () => {};
     let attempts = 0;
     const focus = () => {
       const target = Array.from(document.links).find(

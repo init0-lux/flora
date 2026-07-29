@@ -1,9 +1,40 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { Dialog } from "./shell";
+import { isoDay } from "@/lib/snapshot";
+import { csvCell } from "@/lib/format";
 import { useExplorer, useParams } from "./context";
 import styles from "./collection.module.css";
 
+const narrow = () => window.matchMedia("(max-width: 600px)").matches;
+function listen(fn: () => void) {
+  const media = window.matchMedia("(max-width: 600px)");
+  media.addEventListener("change", fn);
+  return () => media.removeEventListener("change", fn);
+}
+function FilterPanel({
+  children,
+  close,
+}: {
+  children: ReactNode;
+  close: () => void;
+}) {
+  const mobile = useSyncExternalStore(listen, narrow, () => false);
+  return mobile ? (
+    <Dialog title="Filters" close={close}>
+      {children}
+    </Dialog>
+  ) : (
+    children
+  );
+}
 export type Filter<T> = {
   key: string;
   label: string;
@@ -47,7 +78,17 @@ export function rangeFilters<
       return "Enter a whole nonnegative height.";
   };
 
+  const bounds: Filter<T>[] = (["fromTime", "toTime"] as const).map((key) => ({
+    key,
+    label: key === "fromTime" ? "Start (UTC seconds)" : "End (UTC seconds)",
+    type: "number",
+    validate: (v) =>
+      !/^\d{1,10}$/.test(v) ? "Enter a Unix timestamp in seconds." : undefined,
+    test: (row, v) =>
+      key === "fromTime" ? row.time >= Number(v) : row.time <= Number(v),
+  }));
   return [
+    ...bounds,
     {
       key: "from",
       label: "From date (UTC)",
@@ -79,18 +120,6 @@ export function rangeFilters<
   ];
 }
 
-function csvCell(value: string | number) {
-  let text = String(value);
-  if (
-    typeof value === "string" &&
-    !/^-?\d+(?:\.\d+)?$/.test(text) &&
-    /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text)
-  ) {
-    text = "'" + text;
-  }
-  return '"' + text.replaceAll('"', '""') + '"';
-}
-
 function positiveInteger(value: string | null) {
   if (!value || !/^\d+$/.test(value)) return undefined;
   const number = Number(value);
@@ -100,7 +129,7 @@ function positiveInteger(value: string | null) {
 export function Collection<T>({
   rows,
   name,
-  filters,
+  filters: suppliedFilters,
   sorts,
   defaultOrder = "desc",
   csv,
@@ -110,6 +139,10 @@ export function Collection<T>({
 }: CollectionProps<T>) {
   const { db } = useExplorer();
   const params = useParams();
+  const [adjusted, setAdjusted] = useState("");
+  const filters = suppliedFilters.filter(
+    (f) => !["fromTime", "toTime"].includes(f.key) || params.has(f.key),
+  );
   const query = params.toString();
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
   const [jump, setJump] = useState("");
@@ -153,6 +186,12 @@ export function Collection<T>({
       const error = value ? validate?.(value) : undefined;
       if (error) return `${label}: ${error}`;
     }
+    if (
+      active.fromTime &&
+      active.toTime &&
+      Number(active.fromTime) > Number(active.toTime)
+    )
+      return "The start time must precede or match the end time.";
     if (active.from && active.to && active.from > active.to)
       return "The start date must precede or match the end date.";
     if (
@@ -206,13 +245,21 @@ export function Collection<T>({
       return;
     const url = new URL(window.location.href);
     if (url.searchParams.toString() === canonicalQuery) return;
+    const invalidPage =
+      url.searchParams.has("page") &&
+      String(page) !== url.searchParams.get("page");
+    if (invalidPage && !error)
+      window.requestAnimationFrame(() =>
+        setAdjusted("Page adjusted to the available results."),
+      );
     url.search = canonicalQuery;
     window.history.replaceState(null, "", url);
     window.dispatchEvent(new Event("flora-query"));
-  }, [canonicalQuery, query]);
+  }, [canonicalQuery, query, page, error]);
 
   function navigate(changes: Record<string, string>) {
     const url = new URL(window.location.href);
+    setAdjusted("");
     for (const [key, value] of Object.entries(changes))
       setParam(url.searchParams, key, value);
     if (url.href !== window.location.href)
@@ -281,6 +328,14 @@ export function Collection<T>({
   }
 
   const active = filters.filter(({ key }) => values[key]);
+  const clipped =
+    !error &&
+    ((values.from && values.from < isoDay(db.manifest.timeStart)) ||
+      (values.to && values.to > isoDay(db.manifest.timeEnd)) ||
+      (values.minHeight &&
+        Number(values.minHeight) < db.manifest.firstHeight) ||
+      (values.maxHeight &&
+        Number(values.maxHeight) > db.manifest.cutoffHeight));
   const draftError = draft ? validation(draft) : undefined;
   const exportBusy =
     exportState.startsWith("Preparing") || exportState.startsWith("Prepared");
@@ -378,56 +433,64 @@ export function Collection<T>({
       </div>
       {exportState && <p role="status">{exportState}</p>}
       {draft && (
-        <form
-          className={styles.filters}
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (draftError) return;
-            navigate({ ...draft, page: "" });
-            setDraft(null);
-          }}
-        >
-          <div className={styles.fields}>
-            {filters.map(({ key, label, type, options }) => (
-              <label key={key}>
-                {label}
-                {type === "select" ? (
-                  <select
-                    value={draft[key]}
-                    onChange={(event) =>
-                      setDraft({ ...draft, [key]: event.target.value })
-                    }
-                  >
-                    <option value="">Any</option>
-                    {options?.map((option) => (
-                      <option value={option.value} key={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type={type === "number" ? "text" : type}
-                    inputMode={type === "number" ? "decimal" : undefined}
-                    value={draft[key]}
-                    onChange={(event) =>
-                      setDraft({ ...draft, [key]: event.target.value })
-                    }
-                  />
-                )}
-              </label>
-            ))}
-          </div>
-          {draftError && <p role="alert">{draftError}</p>}
-          <div className={styles.toolbar}>
-            <button type="submit" disabled={Boolean(draftError)}>
-              Apply filters
-            </button>
-            <button type="button" onClick={() => setDraft(null)}>
-              Cancel
-            </button>
-          </div>
-        </form>
+        <FilterPanel close={() => setDraft(null)}>
+          <form
+            className={styles.filters}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (draftError) return;
+              navigate({ ...draft, page: "" });
+              setDraft(null);
+            }}
+          >
+            <div className={styles.fields}>
+              {filters.map(({ key, label, type, options }) => (
+                <label key={key}>
+                  {label}
+                  {type === "select" ? (
+                    <select
+                      value={draft[key]}
+                      onChange={(event) =>
+                        setDraft({ ...draft, [key]: event.target.value })
+                      }
+                    >
+                      <option value="">Any</option>
+                      {options?.map((option) => (
+                        <option value={option.value} key={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type={type === "number" ? "text" : type}
+                      inputMode={type === "number" ? "decimal" : undefined}
+                      value={draft[key]}
+                      onChange={(event) =>
+                        setDraft({ ...draft, [key]: event.target.value })
+                      }
+                    />
+                  )}
+                </label>
+              ))}
+            </div>
+            {draftError && <p role="alert">{draftError}</p>}
+            <div className={styles.toolbar}>
+              <button type="submit" disabled={Boolean(draftError)}>
+                Apply filters
+              </button>
+              <button type="button" onClick={() => setDraft(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </FilterPanel>
+      )}
+      {adjusted && <small role="status">{adjusted}</small>}
+      {clipped && (
+        <small>
+          Only the part of this range covered by the snapshot is included.
+        </small>
       )}
       {active.length > 0 && (
         <div className={styles.chips} aria-label="Active filters">
@@ -443,7 +506,9 @@ export function Collection<T>({
             >
               {label} ·{" "}
               {options?.find((option) => option.value === values[key])?.label ??
-                values[key]}{" "}
+                (key === "fromTime" || key === "toTime"
+                  ? new Date(Number(values[key]) * 1000).toUTCString()
+                  : values[key])}{" "}
               ×
             </button>
           ))}

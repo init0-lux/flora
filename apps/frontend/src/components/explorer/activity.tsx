@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   fmtDate,
   isoDay,
@@ -12,14 +12,17 @@ import {
   type Explorer,
 } from "@/lib/snapshot";
 import { resolve } from "@/lib/search";
-import { useExplorer } from "./context";
+import { changeQuery, useExplorer, useParams } from "./context";
 import styles from "./activity.module.css";
 
 type Metric = "blocks" | "transfers" | "difficulty" | "intervals";
 type Point = {
+  key: string;
   label: string;
   caption: string;
   value: number;
+  exact?: string;
+  linkLabel?: string;
   link: string;
   partial?: boolean;
   missing?: boolean;
@@ -36,6 +39,10 @@ const windows = [
   { label: "24h", seconds: 86400 },
   { label: "7d", seconds: 604800 },
 ];
+function coveredWindows(db: Explorer) {
+  const { timeStart, timeEnd } = db.manifest;
+  return windows.filter(({ seconds }) => seconds <= timeEnd - timeStart + 1);
+}
 const stamp = (time: number) => `${fmtDate(time)}, ${utcTime(time)} UTC`;
 const blockLink = (block: Block) => "/block/" + block.hash;
 function blockIntervals(blocks: Block[]) {
@@ -56,14 +63,17 @@ function pointsFor(
 ): Point[] {
   const blocks = db.blocks
     .filter((block) => block.time >= from && block.time <= to)
-    .sort((a, b) => a.height - b.height);
+    .reverse();
   if (metric === "difficulty") {
     return blocks.map((block) => ({
-      label: String(block.height),
+      key: String(block.height),
+      label: quantity(block.height),
       caption: stamp(block.time),
       value: Number(block.difficulty),
+      exact: String(block.difficulty),
       missing: !Number.isFinite(Number(block.difficulty)),
       link: blockLink(block),
+      linkLabel: "View block",
     }));
   }
 
@@ -86,10 +96,12 @@ function pointsFor(
         undefined,
       );
       return {
+        key: String(lower),
         label,
         caption: "Positive intervals between adjacent heights",
         value: hits.length,
         link: largest ? blockLink(largest.last) : "",
+        linkLabel: "View block ending the longest interval in this bucket",
       };
     });
   }
@@ -108,12 +120,23 @@ function pointsFor(
     const start = Math.max(head, from);
     const end = Math.min(head + width, to + 1);
     const date = isoDay(start);
+    const fullDay = width === 86400 && end - start === 86400;
+    const filters = new URLSearchParams(
+      fullDay
+        ? { from: date, to: date }
+        : { fromTime: String(start), toTime: String(end - 1) },
+    );
+    if (metric === "transfers") filters.set("type", "transfer");
     points.push({
+      key: String(start),
       label: width === 86400 ? date.slice(5) : utcTime(start).slice(0, 5),
       caption: `${stamp(start)} to ${stamp(end)} (exclusive)`,
       value: counts.get(head) ?? 0,
       partial: start !== head || end !== head + width,
-      link: `${path}?from=${date}&to=${isoDay(end - 1)}${metric === "transfers" ? "&type=transfer" : ""}`,
+      link: `${path}?${filters}`,
+      linkLabel: fullDay
+        ? "View records for this day"
+        : "View records for this interval",
     });
   }
   return points;
@@ -121,24 +144,67 @@ function pointsFor(
 
 function ActivityChart({ compact = false }: { compact?: boolean }) {
   const { db, href } = useExplorer();
-  const [metric, setMetric] = useState<Metric>(
-    compact ? "transfers" : "blocks",
-  );
-  const [range, setRange] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const { timeStart, timeEnd } = db.manifest;
-  const from = range ? Math.max(timeStart, timeEnd - range + 1) : timeStart;
-  const points = pointsFor(db, metric, from, timeEnd);
-  const max = points.reduce(
-    (largest, point) =>
-      point.missing ? largest : Math.max(largest, point.value),
-    1,
-  );
-  const active = selected === null ? undefined : points[selected];
-  const options = Object.keys(metrics).filter(
+  const params = useParams();
+  const defaultMetric = compact ? "transfers" : "blocks";
+  const options = (Object.keys(metrics) as Metric[]).filter(
     (key) => !compact || key === "blocks" || key === "transfers",
-  ) as Metric[];
+  );
+  const metric =
+    options.find((option) => option === params.get("metric")) ?? defaultMetric;
+  const { timeStart, timeEnd } = db.manifest;
+  const ranges = coveredWindows(db);
+  const range =
+    ranges.find(({ label }) => label === params.get("range")) ?? windows[0];
+  const from = range.seconds ? timeEnd - range.seconds + 1 : timeStart;
+  const points = useMemo(
+    () => pointsFor(db, metric, from, timeEnd),
+    [db, metric, from, timeEnd],
+  );
+  const max =
+    points.reduce(
+      (largest, point) =>
+        point.missing ? largest : Math.max(largest, point.value),
+      0,
+    ) || 1;
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const scope = `${metric}/${range.label}`;
+  const [preview, setPreview] = useState<{ scope: string; key: string }>();
+  const selected = params.get("bucket");
+  const tabPoint = points.find((point) => point.key === selected) ?? points[0];
+  const active = points.find(
+    (point) =>
+      point.key === (preview?.scope === scope ? preview.key : selected),
+  );
+  const valueLabel = (point: Point) =>
+    point.missing
+      ? "Unavailable"
+      : `${point.exact ?? quantity(point.value)} ${metrics[metric].unit}`;
+
+  function select(key: string) {
+    setPreview(undefined);
+    const url = new URL(location.href);
+    if (key) url.searchParams.set("bucket", key);
+    else url.searchParams.delete("bucket");
+    if (url.href === location.href) return;
+    history.replaceState(null, "", url);
+    window.dispatchEvent(new Event("flora-query"));
+  }
+
+  // Restore the chart's own scroll container without moving the page.
+  useEffect(() => {
+    if (!selected) return;
+    const button =
+      buttons.current[points.findIndex((point) => point.key === selected)];
+    const container = button?.closest<HTMLElement>(`.${styles.chartOverflow}`);
+    if (!container || !button) return;
+    const delta =
+      button.getBoundingClientRect().left -
+      container.getBoundingClientRect().left;
+    if (delta < 0) container.scrollLeft += delta;
+    else if (delta + button.offsetWidth > container.clientWidth)
+      container.scrollLeft +=
+        delta + button.offsetWidth - container.clientWidth;
+  }, [selected, scope, points]);
 
   return (
     <section
@@ -152,8 +218,14 @@ function ActivityChart({ compact = false }: { compact?: boolean }) {
           <select
             value={metric}
             onChange={(event) => {
-              setMetric(event.target.value as Metric);
-              setSelected(null);
+              setPreview(undefined);
+              changeQuery({
+                metric:
+                  event.target.value === defaultMetric
+                    ? ""
+                    : event.target.value,
+                bucket: "",
+              });
             }}
           >
             {options.map((value) => (
@@ -166,29 +238,27 @@ function ActivityChart({ compact = false }: { compact?: boolean }) {
       </div>
       <div className={styles.chartMeta}>
         <p className="muted">
-          {isoDay(from)} to {isoDay(timeEnd)} UTC · {metrics[metric].unit} ·
-          linear scale 0–{quantity(max)}
+          {stamp(from)} to {stamp(timeEnd)} · {metrics[metric].unit} · linear
+          scale 0–{max.toLocaleString("en-US", { maximumSignificantDigits: 6 })}
         </p>
-        {!compact && (
+        {ranges.length > 1 && (
           <label className={styles.control}>
             Range
             <select
-              value={range}
+              value={range.label}
               onChange={(event) => {
-                setRange(Number(event.target.value));
-                setSelected(null);
+                setPreview(undefined);
+                changeQuery({
+                  range: event.target.value === "All" ? "" : event.target.value,
+                  bucket: "",
+                });
               }}
             >
-              {windows
-                .filter(
-                  ({ seconds }) =>
-                    !seconds || seconds <= timeEnd - timeStart + 1,
-                )
-                .map(({ label, seconds }) => (
-                  <option key={seconds} value={seconds}>
-                    {label}
-                  </option>
-                ))}
+              {ranges.map(({ label }) => (
+                <option key={label} value={label}>
+                  {label}
+                </option>
+              ))}
             </select>
           </label>
         )}
@@ -197,8 +267,9 @@ function ActivityChart({ compact = false }: { compact?: boolean }) {
         <>
           <div
             className={styles.chartOverflow}
+            onMouseLeave={() => setPreview(undefined)}
             onKeyDown={(event) => {
-              if (event.key === "Escape") setSelected(null);
+              if (event.key === "Escape") select("");
               if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
                 return;
               const focused = buttons.current.findIndex(
@@ -221,16 +292,22 @@ function ActivityChart({ compact = false }: { compact?: boolean }) {
             >
               {points.map((point, index) => (
                 <button
-                  key={point.label + index}
+                  key={point.key}
                   type="button"
                   ref={(node) => {
                     buttons.current[index] = node;
                   }}
-                  onFocus={() => setSelected(index)}
-                  onMouseEnter={() => setSelected(index)}
-                  onClick={() => setSelected(index)}
-                  aria-pressed={selected === index}
-                  aria-label={`${point.label}, ${point.missing ? "unavailable" : quantity(point.value) + " " + metrics[metric].unit}${point.partial ? ", partial bucket" : ""}`}
+                  onFocus={() => select(point.key)}
+                  onMouseEnter={() => setPreview({ scope, key: point.key })}
+                  onClick={() => select(point.key)}
+                  aria-pressed={selected === point.key}
+                  tabIndex={tabPoint?.key === point.key ? 0 : -1}
+                  data-preview={
+                    active?.key === point.key && selected !== point.key
+                      ? "true"
+                      : undefined
+                  }
+                  aria-label={`${point.label}, ${valueLabel(point)}${point.partial ? ", partial bucket" : ""}`}
                 >
                   <span className={styles.barTrack}>
                     {!point.missing && (
@@ -249,18 +326,13 @@ function ActivityChart({ compact = false }: { compact?: boolean }) {
             {active ? (
               <>
                 <span role="status">
-                  <strong>{active.label}</strong> ·{" "}
-                  {active.missing
-                    ? "Unavailable"
-                    : `${quantity(active.value)} ${metrics[metric].unit}`}{" "}
-                  · {active.caption}
+                  <strong>{active.label}</strong> · {valueLabel(active)} ·{" "}
+                  {active.caption}
                   {active.partial && " · Partial bucket"}
                 </span>
                 {active.link && (
                   <Link prefetch={false} href={href(active.link)}>
-                    {metric === "blocks" || metric === "transfers"
-                      ? "View records for this day"
-                      : "View block"}
+                    {active.linkLabel}
                   </Link>
                 )}
               </>
@@ -275,13 +347,9 @@ function ActivityChart({ compact = false }: { compact?: boolean }) {
           <details className={styles.values}>
             <summary>Chart values</summary>
             <ul>
-              {points.map((point, index) => (
-                <li key={point.label + index}>
-                  {point.label} ·{" "}
-                  {point.missing
-                    ? "Unavailable"
-                    : `${quantity(point.value)} ${metrics[metric].unit}`}{" "}
-                  · {point.caption}
+              {points.map((point) => (
+                <li key={point.key}>
+                  {point.label} · {valueLabel(point)} · {point.caption}
                   {point.partial && " · Partial bucket"}
                 </li>
               ))}
@@ -436,7 +504,7 @@ export function Timeline({
               key={block.hash}
               type="button"
               aria-pressed={active?.height === block.height}
-              aria-label={`Block ${block.height}, ${block.txids.length} transactions${matches(block) ? "" : ", outside filters"}`}
+              aria-label={`Block ${block.height}, ${block.txids.length} transactions · ${String(block.height).slice(-4)}${matches(block) ? "" : ", outside filters"}`}
               className={matches(block) ? undefined : styles.excluded}
               onFocus={() => setSelected(block.height)}
               onClick={() => setSelected(block.height)}
@@ -472,9 +540,23 @@ export function Timeline({
 
 export function Network() {
   const { db, href } = useExplorer();
+  const params = useParams();
   const { blocks, manifest, txs, transfers, messages } = db;
+  const range =
+    coveredWindows(db).find(({ label }) => label === params.get("range")) ??
+    windows[0];
+  const from = range.seconds
+    ? manifest.timeEnd - range.seconds + 1
+    : manifest.timeStart;
   const ordered = [...blocks].sort((a, b) => a.height - b.height);
+  const activeBlocks = ordered.filter(
+    (block) => block.time >= from && block.time <= manifest.timeEnd,
+  );
   const intervals = blockIntervals(ordered);
+  const largestInRange = blockIntervals(activeBlocks)
+    .filter(({ seconds }) => seconds > 0)
+    .sort((left, right) => right.seconds - left.seconds)
+    .slice(0, 5);
   const positive = intervals
     .filter(({ seconds }) => seconds > 0)
     .sort((left, right) => right.seconds - left.seconds);
@@ -488,7 +570,7 @@ export function Network() {
   const denominator = txs.length - unknown;
   const rate =
     manifest.timeEnd > manifest.timeStart
-      ? transfers.length / (manifest.timeEnd - manifest.timeStart)
+      ? (transfers.length * 3600) / (manifest.timeEnd - manifest.timeStart)
       : null;
 
   return (
@@ -537,10 +619,8 @@ export function Network() {
           </dd>
           {rate !== null && (
             <dd className="muted">
-              {rate > 0 && rate < 0.00001
-                ? rate.toExponential(2)
-                : Number(rate.toFixed(5))}{" "}
-              per covered second
+              {rate.toLocaleString("en-US", { maximumSignificantDigits: 3 })}{" "}
+              per covered hour
             </dd>
           )}
         </div>
@@ -576,9 +656,9 @@ export function Network() {
           Intervals measure differences in timestamps at adjacent heights. They
           cannot establish downtime.
         </p>
-        {positive.length ? (
+        {largestInRange.length ? (
           <ol className={styles.records}>
-            {positive.slice(0, 5).map(({ first, last, seconds }) => (
+            {largestInRange.map(({ first, last, seconds }) => (
               <li key={last.hash}>
                 <span>
                   <Link prefetch={false} href={href(blockLink(first))}>
@@ -599,27 +679,44 @@ export function Network() {
       </section>
       <section className={styles.panel}>
         <div className="sectionTitle">
-          <h2>Last blocks in snapshot</h2>
-          <Link prefetch={false} href={href("/block")}>
+          <h2>
+            {range.seconds
+              ? "Last blocks in selected range"
+              : "Last blocks in snapshot"}
+          </h2>
+          <Link
+            prefetch={false}
+            href={href(
+              range.seconds
+                ? `/block?fromTime=${from}&toTime=${manifest.timeEnd}`
+                : "/block",
+            )}
+          >
             View all blocks
           </Link>
         </div>
-        <ul className={styles.records}>
-          {ordered
-            .slice(-5)
-            .reverse()
-            .map((block) => (
-              <li key={block.hash}>
-                <Link prefetch={false} href={href(blockLink(block))}>
-                  {quantity(block.height)} ·{" "}
-                  <span className="mono">{shorten(block.hash)}</span>
-                </Link>
-                <span>
-                  {stamp(block.time)} · {quantity(block.txids.length)} tx
-                </span>
-              </li>
-            ))}
-        </ul>
+        {activeBlocks.length ? (
+          <ul className={styles.records}>
+            {activeBlocks
+              .slice(-5)
+              .reverse()
+              .map((block) => (
+                <li key={block.hash}>
+                  <Link prefetch={false} href={href(blockLink(block))}>
+                    {quantity(block.height)} ·{" "}
+                    <span className="mono">{shorten(block.hash)}</span>
+                  </Link>
+                  <span>
+                    {stamp(block.time)} · {quantity(block.txids.length)} tx
+                  </span>
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p className="muted">
+            There are no included blocks in the selected range.
+          </p>
+        )}
       </section>
     </div>
   );

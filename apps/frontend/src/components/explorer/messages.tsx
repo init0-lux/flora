@@ -3,54 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { fmtDate, quantity, utcTime, type Tx } from "@/lib/snapshot";
+import { escapeControls, formatJson, parsesJson } from "@/lib/format";
 import { messageSearch } from "@/lib/search";
 import { Collection, rangeFilters, type Filter } from "./collection";
 import { changeQuery, useExplorer, useParams } from "./context";
 import { IdLink } from "./shared";
 import styles from "./messages.module.css";
 
-const controlCharacters = /[^\S \n\t]|[\p{Cc}\p{Cf}]/gu;
-
-function escapeControls(text: string) {
-  return text.replace(controlCharacters, (character) => {
-    if (character === "\n" || character === "\t") return character;
-    const hex = character.codePointAt(0)!.toString(16).toUpperCase();
-    return hex.length > 4 ? "\\u{" + hex + "}" : "\\u" + hex.padStart(4, "0");
-  });
-}
-
 function original(tx: Tx) {
   return tx.data.state === "reviewed" ? tx.data.text : undefined;
-}
-
-function parsesJson(text: string) {
-  try {
-    JSON.parse(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// Validate the structure first, then reindent source tokens without rewriting their values.
-function formatJson(text: string) {
-  const tokens =
-    text.match(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:"]+/g) ?? [];
-  let depth = 0;
-  const line = () => "\n" + "  ".repeat(depth);
-  return tokens
-    .map((token, index) => {
-      const previous = tokens[index - 1];
-      if (token === "}" || token === "]") {
-        depth--;
-        return previous === "{" || previous === "[" ? token : line() + token;
-      }
-      const prefix =
-        previous === "," || previous === "{" || previous === "[" ? line() : "";
-      if (token === "{" || token === "[") depth++;
-      return prefix + token + (token === ":" ? " " : "");
-    })
-    .join("");
 }
 
 function unavailable(tx: Tx) {
@@ -110,22 +71,13 @@ function MessageBody({
   json?: boolean;
 }) {
   const [formatted, setFormatted] = useState(false);
-  const [status, setStatus] = useState("");
+  const { copy } = useExplorer();
   const text = original(tx);
   if (text === undefined) return <p className="muted">{unavailable(tx)}</p>;
   const bytes = byteCount ?? new TextEncoder().encode(text).length;
   const isJson = json ?? parsesJson(text);
   const display = formatted && isJson ? formatJson(text) : text;
   const escaped = escapeControls(display);
-
-  async function copy(value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setStatus("Original message copied.");
-    } catch {
-      setStatus("Copy unavailable in this browser.");
-    }
-  }
 
   return (
     <div className={styles.viewer}>
@@ -174,11 +126,6 @@ function MessageBody({
       <pre className={styles.payload} dir="ltr">
         {escaped}
       </pre>
-      {status && (
-        <p role="status" className="muted">
-          {status}
-        </p>
-      )}
     </div>
   );
 }
@@ -447,7 +394,7 @@ export function DataPage() {
                       {quantity(bytes)} {bytes === 1 ? "byte" : "bytes"}
                     </span>
                   )}
-                  <Link href={href("/block/" + tx.height)}>
+                  <Link prefetch={false} href={href("/block/" + tx.height)}>
                     Block {quantity(tx.height)}
                   </Link>
                   <time dateTime={new Date(tx.time * 1000).toISOString()}>
@@ -461,7 +408,10 @@ export function DataPage() {
                 </p>
                 <div className={styles.actions}>
                   <IdLink type="tx" id={tx.txid} anchor="#flo-data" />
-                  <Link href={href("/tx/" + tx.txid + "#flo-data")}>
+                  <Link
+                    prefetch={false}
+                    href={href("/tx/" + tx.txid + "#flo-data")}
+                  >
                     Open transaction
                   </Link>
                 </div>

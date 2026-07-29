@@ -75,7 +75,8 @@
   color: var(--ink);
 }
 
-.bars button[aria-pressed="true"] {
+.bars button[aria-pressed="true"],
+.bars button[data-preview="true"] {
   border-color: var(--spot);
   background: var(--wash);
 }

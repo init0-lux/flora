@@ -45,7 +45,7 @@
 
 .actions button[aria-pressed="true"] {
   background: var(--lime);
-  color: var(--ink);
+  color: #163e30;
 }
 
 .metadata {
