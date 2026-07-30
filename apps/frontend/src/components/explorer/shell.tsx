@@ -254,6 +254,14 @@ export function Shell({
             <a href={repo + "/blob/main/docs/DEPLOYMENT.md"}>
               Self-hosting <ArrowUpRight size={14} />
             </a>
+            <a
+              href={
+                (process.env.NEXT_PUBLIC_BASE_PATH || "") +
+                "/third-party-notices.txt"
+              }
+            >
+              Notices
+            </a>
             <a href={repo}>
               GitHub <ArrowUpRight size={14} />
             </a>

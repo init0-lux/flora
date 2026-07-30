@@ -40,5 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /public/snapshots/
+/public/third-party-notices.txt
 /playwright-report/
 /test-results/

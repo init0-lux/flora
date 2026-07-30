@@ -44,12 +44,17 @@ export function Home() {
     ["Transfers", db.transfers.length, "tx?type=transfer"],
     ["FLO messages", db.messages.length, "data"],
   ] as const;
-  const dates = new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).formatRange(timeStart * 1000, timeEnd * 1000);
+  const start = new Date(timeStart * 1000);
+  const end = new Date(timeEnd * 1000);
+  const endDate = fmtDate(timeEnd, { month: "long" });
+  const startDate = fmtDate(timeStart, { month: "long" });
+  const sameMonth =
+    start.getUTCFullYear() === end.getUTCFullYear() &&
+    start.getUTCMonth() === end.getUTCMonth();
+  const dates =
+    startDate === endDate
+      ? startDate
+      : (sameMonth ? start.getUTCDate() : startDate) + "–" + endDate;
   return (
     <>
       <div className="hero">

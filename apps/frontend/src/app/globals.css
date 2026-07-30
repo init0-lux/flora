@@ -11,8 +11,8 @@
   --less: #52695d;
   --lime: #cedf80;
   --danger: #973b25;
-  --serif: "Source Serif 4 Variable", Georgia, serif;
-  --mono: "JetBrains Mono Variable", monospace;
+  --serif: var(--source-serif), Georgia, serif;
+  --mono: var(--jetbrains), monospace;
   --head: 72px;
   --pad: clamp(24px, 4.7vw, 84px);
   color-scheme: light;
@@ -36,7 +36,7 @@ html {
 }
 body {
   font:
-    15px/1.55 "Inter Variable",
+    15px/1.55 var(--inter),
     Arial,
     sans-serif;
   font-variant-numeric: tabular-nums;
@@ -996,7 +996,7 @@ a.teaser:hover {
     display: block;
     color: var(--less);
     font:
-      400 0.75rem/1.5 "Inter Variable",
+      400 0.75rem/1.5 var(--inter),
       sans-serif;
   }
   main
@@ -1034,5 +1034,22 @@ a.teaser:hover {
   }
   .identity .sectionTitle {
     gap: 12px;
+  }
+}
+p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .stats dd.muted {
+    font-size: 0.765rem;
+    line-height: 1.4;
+  }
+  .stats dt {
+    min-height: 2.8em;
+    line-height: 1.4;
+  }
+  .stats dd.muted:last-child {
+    min-height: 2.8em;
   }
 }

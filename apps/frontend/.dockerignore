@@ -8,3 +8,4 @@ public/snapshots
 *.tsbuildinfo
 .env
 .env.*
+public/third-party-notices.txt
