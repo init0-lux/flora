@@ -17,3 +17,7 @@ python3 apps/frontend/snapshot/import-mainnet.py /path/to/private-intake
 ```
 
 The importer validates coverage, parent hashes, transaction membership, outpoint accounting and the reviewed examples. It writes the reduced source file used by the static build. The packaged edition can build from the reviewed file without network access.
+
+## Review boundary
+
+The build verifies the approved message digests and the reduced source digest in `mainnet-review.json`. The latter covers the UTF-8 encoding of `JSON.stringify` on the parsed snapshot, including key order. It detects changes to a reviewed edition. It does not independently verify blockchain consensus or establish redistribution rights. Review any new intake separately and publish changed records under a new edition ID.

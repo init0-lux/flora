@@ -55,3 +55,16 @@ test("validation checks outpoint references and exact values", () => {
   badValue.transactions[0].outputs[0].value = "1.25";
   assert.throws(() => validateSnapshot(badValue), /invalid base-unit value/);
 });
+
+test("rejects unapproved message text or changed historical data before export", async () => {
+  const { verifyReview } = await import("../scripts/review");
+  const { sources } = await import("../src/lib/catalog");
+  const data = structuredClone(sources["mainnet-v1"]());
+  verifyReview(data);
+  const tx = data.transactions.find((t) => t.data.state === "withheld")!;
+  tx.data = { state: "reviewed", text: "Outside the reviewed corpus" };
+  assert.throws(() => verifyReview(data), /Unapproved message/);
+  tx.data = { state: "withheld" };
+  data.blocks[0].size += 1;
+  assert.throws(() => verifyReview(data), /Reviewed edition changed/);
+});

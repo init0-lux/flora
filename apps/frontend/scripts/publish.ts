@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { verifyReview } from "./review";
 import { validateSnapshot } from "../src/lib/validate";
 import { ids, lookup, sources } from "../src/lib/catalog";
 
@@ -106,7 +107,9 @@ const filesFor = (manifest: unknown) => [
 
 async function publish() {
   for (const id of ids) {
-    validateSnapshot(sources[id]());
+    const input = sources[id]();
+    validateSnapshot(input);
+    verifyReview(input);
     const db = lookup(id);
     const {
       id: release,
