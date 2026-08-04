@@ -71,8 +71,26 @@ function Page({ section, id }: { section: string; id?: string }) {
   }
   return (
     <>
-      <p className="eyebrow">Page not found · {db.manifest.id}</p>
-      <h1>Outside this snapshot</h1>
+      <p className="eyebrow">404 · Flora</p>
+      <h1>
+        {id === "edition"
+          ? "Snapshot unavailable"
+          : id === "record"
+            ? "Outside this snapshot"
+            : "Page not found"}
+      </h1>
+      {id === "edition" && (
+        <p>
+          The requested release isn’t available on this host. Open an included
+          example below to start a separate search in {db.manifest.id}.
+        </p>
+      )}
+      {id === "record" && (
+        <p>
+          Check the full block hash, transaction ID or case-sensitive FLO
+          address. The record may be outside the captured interval.
+        </p>
+      )}
       <p>
         Explore blocks {range} or{" "}
         <Link prefetch={false} href={href("snapshot")}>

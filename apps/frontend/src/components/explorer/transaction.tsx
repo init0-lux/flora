@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { traceIDs } from "@/lib/garden";
 import { quantity, type Outpoint, type Tx } from "@/lib/snapshot";
 import { useExplorer, useParams } from "./context";
@@ -376,6 +382,33 @@ function Technical({ tx }: { tx: Tx }) {
   );
 }
 
+function subscribeAnchor(refresh: () => void) {
+  window.addEventListener("hashchange", refresh);
+  window.addEventListener("popstate", refresh);
+  return () => {
+    window.removeEventListener("hashchange", refresh);
+    window.removeEventListener("popstate", refresh);
+  };
+}
+
+function AnchorNotice({ tx }: { tx: Tx }) {
+  const anchor = useSyncExternalStore(
+    subscribeAnchor,
+    () => location.hash,
+    () => "",
+  );
+  const match = anchor.match(/^#(input|output)-(.+)$/);
+  if (!match) return null;
+  const count = match[1] === "input" ? tx.inputs.length : tx.outputs.length;
+  if (/^(0|[1-9]\d*)$/.test(match[2]) && Number(match[2]) < count) return null;
+  return (
+    <p role="status">
+      This transaction has no matching {match[1]}.{" "}
+      <a href="#flow-heading">See transaction flow</a>
+    </p>
+  );
+}
+
 export function TransactionDetail({ tx }: { tx: Tx }) {
   const { db, href, stamp, zone } = useExplorer();
   const params = useParams();
@@ -407,6 +440,7 @@ export function TransactionDetail({ tx }: { tx: Tx }) {
         <Trace scope="record" id={tx.txid} />
       ) : (
         <>
+          <AnchorNotice tx={tx} />
           <section className="section" aria-labelledby="tx-summary">
             <div className="sectionTitle">
               <h2 id="tx-summary">Transaction summary</h2>

@@ -299,3 +299,62 @@ test("prerendered headings and record text are readable before hydration", async
   }
   await page.close();
 });
+
+test("account filters survive a round trip to one record's earlier context", async ({
+  page,
+}) => {
+  await page.goto(trace);
+  const cards = page.getByRole("combobox", { name: "Card", exact: true });
+  await cards.selectOption("HERBARIUM-01");
+  await expect(page.getByRole("link", { name: "Follow record" })).toHaveCount(
+    3,
+  );
+  await page.getByRole("link", { name: "Follow record" }).first().click();
+  await expect(page.locator("h2", { hasText: "Card history" })).toBeVisible();
+  await expect(page.getByText(/Earlier context/).first()).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("SEEDBANK-02");
+  await page.goBack();
+  await expect(cards).toHaveValue("HERBARIUM-01");
+  await expect(page.getByRole("link", { name: "Follow record" })).toHaveCount(
+    3,
+  );
+});
+
+test("unavailable release and unknown output keep clear recovery paths", async ({
+  page,
+}) => {
+  await page.goto("s/withdrawn-v1/block/1/");
+  await expect(page.locator("main h1")).toHaveText("Snapshot unavailable");
+  await page.goto(
+    garden + "tx/" + demo.manifest.examples.message + "/#output-600",
+  );
+  await expect(page.getByText(/no matching output/)).toBeVisible();
+  await expect(page.locator("#output-0")).toBeAttached();
+});
+
+test("mobile filter sheet discards drafts and desktop fingerprint is stable across themes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto(garden + "tx/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const panel = page.getByRole("dialog");
+  await panel.getByLabel("Minimum height").fill("121");
+  await panel.getByRole("button", { name: "Cancel" }).click();
+  expect(new URL(page.url()).search).toBe("");
+  await page.setViewportSize({ width: 1100, height: 820 });
+  await page.goto(hashPath, { waitUntil: "networkidle" });
+  const flower = page.getByRole("button", {
+    name: "View botanical fingerprint",
+  });
+  const petals = await flower.innerHTML();
+  await flower.click();
+  await expect(panel).toContainText(first.hash);
+  await page.keyboard.press("Escape");
+  await expect(flower).toBeFocused();
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await panel.getByLabel("Theme").selectOption("dark");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.keyboard.press("Escape");
+  expect(await flower.innerHTML()).toBe(petals);
+});
