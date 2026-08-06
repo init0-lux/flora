@@ -3,7 +3,7 @@ import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 
 const origin = new URL(
-  process.env.FLORA_TEST_ORIGIN ?? "http://127.0.0.1:3291/",
+  process.env.FLORA_TEST_ORIGIN ?? "http://127.0.0.1:8080/",
 );
 if (!origin.pathname.endsWith("/")) origin.pathname += "/";
 const { manifest } = JSON.parse(

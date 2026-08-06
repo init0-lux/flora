@@ -41,3 +41,27 @@ Keep the leading slash and omit the trailing slash in `NEXT_PUBLIC_BASE_PATH`. S
 ## Legacy live services
 
 The root `docker-compose.yml` defines the separate live-service stack. The static explorer build reads bundled data and runs with its own demo Compose file. The legacy API and indexer remain development surfaces. The [release specification](prd/release.md) lists the infrastructure, data coverage, and parity checks for a live deployment.
+
+## Validate the hosted copy
+
+The default route and the pinned mainnet route both open the historical overview. The [synthetic demo](http://localhost:8080/s/garden-v1/) exercises recorded examples without contacting a node. After building or upgrading the Docker demo, run the following from `apps/frontend` with dependencies and Playwright Chromium installed.
+
+```sh
+FLORA_TEST_ORIGIN=http://127.0.0.1:8080 pnpm e2e
+pnpm measure
+```
+
+Use a dedicated browser profile for tests. The suite creates disposable local preferences and downloads a CSV. The mobile check throttles each new Chromium context and reports five samples per route. Enable gzip or Brotli for HTML, scripts, styles and JSON on your host.
+
+For a subpath preview with the included server, use matching prefixes for every command.
+
+```sh
+export NEXT_PUBLIC_BASE_PATH=/flora
+pnpm build
+pnpm e2e
+pnpm start
+```
+
+The preview is at [the mounted path](http://127.0.0.1:8080/flora/). Keep the exported `.nojekyll` file on GitHub Pages so underscore-prefixed framework assets survive publication. Root and subpath builds produce different asset URLs. Build separately for each destination.
+
+A public release also needs a decision about source licensing and redistribution rights. Review the [import policy](../apps/frontend/snapshot/README.md) and check generated notices in `out/third-party-notices.txt`. The site never requires private intake files at runtime.

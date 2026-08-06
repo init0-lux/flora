@@ -11,12 +11,12 @@ async function capture() {
   const browser = await chromium.launch();
   try {
     for (const [name, width, height, colorScheme, path] of [
-      ["overview", 1360, 928, "light", "/"],
-      ["mobile", 390, 844, "dark", "/"],
+      ["overview", 1360, 888, "light", "/"],
+      ["mobile", 390, 790, "dark", "/"],
       [
         "trace",
-        1216,
-        840,
+        1360,
+        1000,
         "light",
         link(demoID, "tx/" + traceIDs[0] + "?tab=trace&view=graph"),
       ],

@@ -1,8 +1,8 @@
 # Flora product requirements
 
-**Design brief · Source baseline `5c7f578`**
+**Product brief · [Implementation and verification](VERIFICATION.md)**
 
-Flora is a read-only FLO explorer. The public site runs from a frozen dataset on a static host. Developers can run the demo locally or deploy the open-source backend against their own node. Both modes share one interface.
+Flora is a read-only FLO explorer. The portfolio site runs from a frozen dataset on a static host. Developers can run the same site locally. A future live mode will connect the interface to a self-hosted backend.
 
 ## Product and scope
 
@@ -29,25 +29,12 @@ Release sequencing, URLs and test targets are proposed. Unmarked requirements ap
 - Every published link survives a cold visit. The static tour makes zero API, RPC or third-party requests. The local demo starts from a clean clone with one documented command.
 - [Frontend](prd/frontend.md) defines screens and interactions. [Snapshot rules](prd/snapshot.md) define coverage, privacy and accounting. [Release tests](prd/release.md#acceptance-scenarios) define acceptance and separate live readiness gates.
 
-## Existing implementation
+## Implementation status
 
-Trace and Field Guide are planned. The [RPC model](../packages/flo/types.go) and [transaction response](../apps/api/transactions.go) still omit `floData`.
+The [static frontend](../apps/frontend/README.md) renders these routes from two independently labelled editions. [Mainnet](../apps/frontend/snapshot/README.md) is a short reviewed capture with one linked spend. The [garden fixture](../apps/frontend/src/lib/garden.ts) covers pagination, known opening balances, a zero balance and both Trace journeys. The cutoff is the historical reference for confirmations. Relative times use the end of the observed window.
 
-The current [Next.js application](../apps/frontend/src/app) uses React, TanStack Query, Tailwind, Base UI and next-themes. Preserve the established singular entity URLs and useful components. The Go pipeline already separates [scanning](../packages/indexer/scanner.go), [events](../packages/models/event_types.go), [state writing](../packages/writer/writer.go) and [serving](../apps/api/main.go). No snapshot provider or frontend test script was found. The [repository README](../README.md) states production readiness and Blockbook compatibility. These claims remain unverified.
+The [Go pipeline](../apps/chain-indexer/main.go) includes [projections](../packages/writer/writer.go) and an [HTTP API](../apps/api/main.go). The [RPC model](../packages/flo/types.go) and [transaction response](../apps/api/transactions.go) still need FLO message parity. The static site consumes no live endpoints.
 
-| Source at baseline | Observed behavior | Product disposition |
-| --- | --- | --- |
-| [Layout](../apps/frontend/src/app/layout.tsx), [header](../apps/frontend/src/components/header.tsx), [footer](../apps/frontend/src/components/footer.tsx), [styles](../apps/frontend/src/app/globals.css) | Desktop search, duplicate shortcut handling on home, placeholder links, disconnected settings and moon buttons, fixed light surfaces | One responsive shell, one search controller, functional preferences, real destinations, coherent themes |
-| [Home](../apps/frontend/src/app/page.tsx) | Polls for four blocks and four transactions. Static graphs, fallback heights, duplicate difficulty, TPS in requests per second. Some address URLs contain shortened text or an input transaction ID | Retain quick entry and recent lists. Use real aggregates, full target IDs and curated examples |
-| [Blocks](../apps/frontend/src/app/block/page.tsx) | Local page state, 25 rows and a loopback fetch | Keep table, add stable URLs, timeline and coverage-aware filters |
-| [Block](../apps/frontend/src/app/block/%5Bid%5D/page.tsx) | Accepts height and hash. Fixed reward, change, capacity, proof claim and activity bars. Transaction filter, export and paging controls lack handlers | Use exact metadata, working pagination and export. Remove unsupported claims |
-| [Transactions](../apps/frontend/src/app/tx/page.tsx) | Next changes the query key, sends only a limit and never reaches a last page | Implement actual page boundaries and source ordering |
-| [Transaction](../apps/frontend/src/app/tx/%5Bid%5D/page.tsx) | Inputs use zero values and link previous txids as addresses. Raw view reconstructs fields. Confirmation label is unconditional | Resolve outpoints, preserve unknowns, distinguish recorded fields from derived values, surface FLO data |
-| [Address entry](../apps/frontend/src/app/address/page.tsx) | Redirects home | Provide address lookup and example entry points |
-| [Address](../apps/frontend/src/app/address/%5Bid%5D/page.tsx) | Four tabs. Direction fixed to OUT, amount zero, inactive QR and range controls, hard-coded USD, verification, timeline, charts and reputation | Retain tabs. Require defensible accounting and clearly scoped history |
-| [Network](../apps/frontend/src/app/network/page.tsx) | Polls two queries hitting network. Simulated validators, health, sync, supply, charts and half-second activity | Derive historical charts. Separate node, index and application status in live mode |
-| [API client](../apps/frontend/src/lib/flo-api.ts), [formatters](../apps/frontend/src/lib/utils.ts) | Mixed origins across app, errors swallowed in search, page length used as total, wall clock and floating-point formatting | Typed provider, explicit errors, exact arithmetic and a shared reference clock |
+## Publication decisions
 
-## Decisions still open
-
-Choose the reviewed mainnet interval and safe Trace examples, static host and licences for code, data and assets before publication. Validate FloCard’s account and card identifiers against documented rules or controlled examples before claiming a complete history. Publish any Blockbook compatibility by tested endpoint and field.
+Choose the public host and project licence, and review data redistribution terms before publishing. Validate FloCard account and card identifiers against documented rules or controlled examples before claiming real application history. Publish any Blockbook compatibility by tested endpoint and field.
