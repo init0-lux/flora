@@ -305,19 +305,20 @@ test("account filters survive a round trip to one record's earlier context", asy
 }) => {
   await page.goto(trace);
   const cards = page.getByRole("combobox", { name: "Card", exact: true });
+  const events = page.getByRole("list", {
+    name: "Events ordered by block height and transaction position",
+  });
+  const follow = events.getByRole("link", { name: "Follow record" });
+  await expect(follow).toHaveCount(4);
   await cards.selectOption("HERBARIUM-01");
-  await expect(page.getByRole("link", { name: "Follow record" })).toHaveCount(
-    3,
-  );
-  await page.getByRole("link", { name: "Follow record" }).first().click();
+  await expect(follow).toHaveCount(3);
+  await follow.first().click();
   await expect(page.locator("h2", { hasText: "Card history" })).toBeVisible();
   await expect(page.getByText(/Earlier context/).first()).toBeVisible();
   await expect(page.locator("main")).not.toContainText("SEEDBANK-02");
   await page.goBack();
   await expect(cards).toHaveValue("HERBARIUM-01");
-  await expect(page.getByRole("link", { name: "Follow record" })).toHaveCount(
-    3,
-  );
+  await expect(follow).toHaveCount(3);
 });
 
 test("unavailable release and unknown output keep clear recovery paths", async ({
