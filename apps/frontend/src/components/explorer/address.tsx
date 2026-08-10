@@ -142,7 +142,7 @@ class QRBoundary extends Component<
 function AddressQR({ address }: { address: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const { copy } = useExplorer();
+  const { copy, db } = useExplorer();
   return (
     <>
       <button
@@ -174,7 +174,11 @@ function AddressQR({ address }: { address: string }) {
               <X size={18} aria-hidden="true" />
             </button>
           </div>
-          <p>Historical address from this snapshot.</p>
+          <p>
+            {db.demo
+              ? "Synthetic demo address. Do not send funds."
+              : "Historical mainnet address. Verify the recipient before use."}
+          </p>
           <QRBoundary>
             <QRCodeSVG
               className={styles.qr}
@@ -659,8 +663,8 @@ function Overview({ account }: { account: Account }) {
           <dd>
             {oldest ? (
               <>
-                <IdLink type="tx" id={oldest.tx.txid} /> ·{" "}
-                {stamp(oldest.tx.time, true)}
+                <IdLink type="tx" id={oldest.tx.txid} />
+                <small>{stamp(oldest.tx.time, true)}</small>
               </>
             ) : (
               "No included activity"
@@ -672,30 +676,35 @@ function Overview({ account }: { account: Account }) {
           <dd>
             {newest ? (
               <>
-                <IdLink type="tx" id={newest.tx.txid} /> ·{" "}
-                {stamp(newest.tx.time, true)}
+                <IdLink type="tx" id={newest.tx.txid} />
+                <small>{stamp(newest.tx.time, true)}</small>
               </>
             ) : (
               "No included activity"
             )}
           </dd>
         </div>
-        {movementKinds.map((kind) => (
-          <div key={kind}>
-            <dt>{kind}</dt>
-            <dd>
-              <Link
-                href={href("/address/" + account.address + "?activity=" + kind)}
-                prefetch={false}
-              >
-                {quantity(
-                  account.history.filter((item) => item.kind === kind).length,
-                )}{" "}
-                transactions
-              </Link>
-            </dd>
-          </div>
-        ))}
+        {movementKinds.map((kind) => {
+          const count = account.history.filter(
+            (item) => item.kind === kind,
+          ).length;
+          return (
+            <div key={kind}>
+              <dt>{kind}</dt>
+              <dd>
+                <Link
+                  href={href(
+                    "/address/" + account.address + "?activity=" + kind,
+                  )}
+                  prefetch={false}
+                >
+                  {quantity(count)}{" "}
+                  {count === 1 ? "transaction" : "transactions"}
+                </Link>
+              </dd>
+            </div>
+          );
+        })}
       </dl>
       <h3>Related FLO data</h3>
       {messages.length > 0 ? (

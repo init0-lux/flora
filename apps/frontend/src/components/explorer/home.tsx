@@ -171,7 +171,12 @@ export function Home() {
               </span>
               <span className="mono">{shorten(b.hash, 7)}</span>
               <span>{stamp(b.time, true)}</span>
-              <span>{b.txids.length}</span>
+              <span>
+                {b.txids.length}
+                <span className="countUnit">
+                  {b.txids.length === 1 ? " transaction" : " transactions"}
+                </span>
+              </span>
               <span className="mono">{quantity(b.size)}</span>
               <ChevronRight size={15} />
             </Link>

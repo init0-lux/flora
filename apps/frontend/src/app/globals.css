@@ -360,7 +360,11 @@ small {
   border-bottom: 1px solid var(--line);
   padding: 5px;
 }
+.setting {
+  flex-wrap: nowrap;
+}
 .setting input {
+  flex: none;
   width: 20px;
   height: 20px;
 }
@@ -616,6 +620,9 @@ a.teaser:hover {
 .tracePromo .button {
   margin-left: auto;
 }
+.countUnit {
+  display: none;
+}
 .compact .hero .wrap,
 .compact .strip .wrap {
   padding-block: 14px;
@@ -789,8 +796,8 @@ a.teaser:hover {
   .preview small {
     display: none;
   }
-  .blockTeaser span:nth-child(4):after {
-    content: " transactions";
+  .blockTeaser .countUnit {
+    display: inline;
   }
   .tracePromo {
     display: grid;
@@ -927,8 +934,23 @@ a.teaser:hover {
     padding: 6px 9px;
     gap: 4px;
   }
+  .identity .actions {
+    display: grid;
+    width: 100%;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .identity .actions .button {
+    padding: 7px 2px;
+    flex-direction: column;
+  }
   .tabs {
-    gap: 0 14px;
+    gap: 0 clamp(8px, 3vw, 14px);
+    font-size: clamp(12px, 3.55vw, 14px);
+  }
+  .tabs:has(:nth-child(5)) {
+    gap: 0;
+    justify-content: space-between;
   }
   .fullId code {
     font-size: 0.825rem;
@@ -944,14 +966,16 @@ a.teaser:hover {
   font-weight: 400;
   font-size: 0.8rem;
 }
-.records
-  td:is(
-    [data-label^="Total outputs"],
-    [data-label^="Fee"],
-    [data-label="Net change"],
-    [data-label^="Value"]
-  ) {
-  text-align: right;
+@media (min-width: 768px) {
+  .records
+    td:is(
+      [data-label^="Total outputs"],
+      [data-label^="Fee"],
+      [data-label="Net change"],
+      [data-label^="Value"]
+    ) {
+    text-align: right;
+  }
 }
 @media (max-width: 930px) {
   .stats {
@@ -1045,11 +1069,14 @@ p a {
     font-size: 0.765rem;
     line-height: 1.4;
   }
-  .stats dt {
-    min-height: 2.8em;
-    line-height: 1.4;
+  .stats > div {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0.15rem;
+    align-items: start;
   }
-  .stats dd.muted:last-child {
-    min-height: 2.8em;
+  .stats dt {
+    line-height: 1.4;
   }
 }

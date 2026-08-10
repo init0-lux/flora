@@ -160,7 +160,9 @@ function OutputRow({ point }: { point: Outpoint }) {
         </div>
       ) : (
         <p className={styles.unspent}>
-          Unspent at block {quantity(db.manifest.cutoffHeight)}
+          {point.scriptType === "nulldata"
+            ? "Data output · unspendable"
+            : "Unspent at block " + quantity(db.manifest.cutoffHeight)}
         </p>
       )}
       <Field label="Locking script" value={point.scriptHex} />
@@ -352,7 +354,7 @@ function Technical({ tx }: { tx: Tx }) {
   return (
     <section className="section" aria-labelledby="technical-heading">
       <h2 id="technical-heading">Technical details</h2>
-      <dl className="stats">
+      <dl className={"stats " + styles.technical}>
         <Stat label="Version">{version}</Stat>
         <Stat label="Locktime">{quantity(locktime)}</Stat>
         {hash && hash !== txid && (

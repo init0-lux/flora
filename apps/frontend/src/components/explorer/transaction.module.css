@@ -197,22 +197,20 @@
   color: var(--spot);
   stroke-width: 3;
 }
+
+.technical > div:has(.hash) {
+  grid-column: span 2;
+}
+.flow {
+  margin-top: 1rem;
+}
 @media (max-width: 560px) {
   .meta {
-    display: grid;
-    grid-template-columns: auto auto 1fr;
-    gap: 0.48rem;
+    gap: 0.45rem 0.7rem;
     font-size: 0.8rem;
   }
-  .meta span:last-child {
-    justify-self: end;
-  }
-}
-@media (max-width: 360px) {
-  .meta {
-    grid-template-columns: 1fr 1fr;
-  }
-  .meta span:last-child {
-    justify-self: start;
+  .meta:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: max-content 1fr;
   }
 }
