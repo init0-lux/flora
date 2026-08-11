@@ -150,7 +150,7 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -198,5 +198,28 @@
   .chart :global(.sectionTitle) {
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+}
+@media (max-width: 960px) {
+  .stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .stats > div {
+    grid-column: span 2;
+  }
+  .stats > div:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 610px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats > div,
+  .stats > div:nth-last-child(-n + 2) {
+    grid-column: span 1;
+  }
+  .stats > div:last-child {
+    grid-column: 1/-1;
   }
 }

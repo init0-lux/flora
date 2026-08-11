@@ -300,7 +300,9 @@ function Activity({ account }: { account: Account }) {
                   <th scope="col">Block</th>
                   <th scope="col">Time</th>
                   <th scope="col">Activity</th>
-                  <th scope="col">Net change</th>
+                  <th data-numeric scope="col">
+                    Net change
+                  </th>
                   <th scope="col">Transaction fee</th>
                   <th scope="col">Confirmations</th>
                 </tr>
@@ -405,7 +407,9 @@ function Unspent({ account }: { account: Account }) {
                 <thead>
                   <tr>
                     <th scope="col">Outpoint</th>
-                    <th scope="col">Value ({unit})</th>
+                    <th data-numeric scope="col">
+                      Value ({unit})
+                    </th>
                     <th scope="col">Origin height</th>
                     <th scope="col">Confirmations</th>
                     <th scope="col">Origin type</th>

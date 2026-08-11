@@ -146,3 +146,65 @@
     min-height: 2.75rem;
   }
 }
+.count {
+  margin-block: 0.3rem;
+}
+.pagination > label {
+  margin-left: auto;
+}
+.toolbar > button[aria-expanded="true"] {
+  background: var(--wash);
+  border-color: var(--spot);
+}
+@media (max-width: 40rem) {
+  .collection > .toolbar:first-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .collection > .toolbar:first-child > label {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .collection > .toolbar:first-child > :is(button, .export) {
+    grid-row: 1;
+    margin: 0;
+  }
+  .collection > .toolbar:first-child > .export {
+    grid-column: 2;
+  }
+  .collection > .toolbar:first-child > .export summary {
+    text-align: center;
+  }
+  .collection > .toolbar:first-child:not(:has(> button)) {
+    display: flex;
+    align-items: end;
+  }
+  .collection > .toolbar:first-child:not(:has(> button)) > label {
+    flex: 1 1 40%;
+  }
+  .exportPanel {
+    position: absolute;
+    min-width: min(15rem, 75vw);
+    max-width: 80vw;
+  }
+  .toolbar:not(:has(> button)) .exportPanel {
+    inset-inline: 0 auto;
+  }
+  .pagination {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr auto;
+    gap: 0.3rem;
+  }
+  .pagination > button {
+    padding-inline: 0.3rem;
+  }
+  .pagination form,
+  .pagination > label {
+    grid-column: 1/-1;
+    justify-content: center;
+    margin: 0;
+  }
+  .pagination form {
+    grid-row: 2;
+  }
+}

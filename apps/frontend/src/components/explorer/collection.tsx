@@ -145,14 +145,15 @@ export function Collection<T>({
   );
   const query = params.toString();
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
-  const [jump, setJump] = useState("");
+  const [jump, setJump] = useState<string | null>(null);
+  const countRef = useRef<HTMLParagraphElement>(null);
   const [exportState, setExportState] = useState("");
   const exportTask = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const read = () => {
       setDraft(null);
-      setJump("");
+      setJump(null);
     };
     window.addEventListener("popstate", read);
     window.addEventListener("flora-query", read);
@@ -265,12 +266,24 @@ export function Collection<T>({
     if (url.href !== window.location.href)
       window.history.pushState(null, "", url);
     window.dispatchEvent(new Event("flora-query"));
-    setJump("");
+    setJump(null);
   }
 
   function changePage(value: number) {
     const next = Math.min(Math.max(value, 1), pageCount);
-    if (next >= 1) navigate({ page: next === 1 ? "" : String(next) });
+    if (next < 1 || next === page) {
+      setJump(null);
+      return;
+    }
+    navigate({ page: next === 1 ? "" : String(next) });
+    showResults();
+  }
+
+  function showResults() {
+    window.requestAnimationFrame(() => {
+      countRef.current?.focus({ preventScroll: true });
+      countRef.current?.scrollIntoView({ block: "start" });
+    });
   }
 
   function resetFilters() {
@@ -522,7 +535,12 @@ export function Collection<T>({
         <p role="alert">{error} Open Filters to correct the link.</p>
       ) : (
         <>
-          <p className={styles.count} role="status">
+          <p
+            ref={countRef}
+            tabIndex={-1}
+            className={styles.count}
+            role="status"
+          >
             {matches.length
               ? `${start + 1}–${start + shown.length} of ${matches.length}`
               : rows.length
@@ -530,81 +548,88 @@ export function Collection<T>({
                 : "No records in this collection."}
           </p>
           {shown.length > 0 && children(shown)}
-          {matches.length > 0 && (
-            <nav
-              className={styles.pagination}
-              aria-label={`${name} pagination`}
-            >
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => changePage(1)}
+          {(matches.length > sizes[0] || limit !== defaultLimit) &&
+            matches.length > 0 && (
+              <nav
+                className={styles.pagination}
+                aria-label={`${name} pagination`}
               >
-                First
-              </button>
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => changePage(page - 1)}
-              >
-                Previous
-              </button>
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  changePage(positiveInteger(jump) ?? page);
-                }}
-              >
+                {pageCount > 1 && (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => changePage(1)}
+                    >
+                      First
+                    </button>
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => changePage(page - 1)}
+                    >
+                      Previous
+                    </button>
+                    <form
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        changePage(positiveInteger(jump ?? "") ?? page);
+                      }}
+                    >
+                      <label>
+                        Page{" "}
+                        <input
+                          type="number"
+                          min="1"
+                          max={pageCount}
+                          value={jump ?? page}
+                          onChange={(event) => setJump(event.target.value)}
+                        />
+                      </label>
+                      <span>of {pageCount}</span>
+                      <button type="submit">Go</button>
+                    </form>
+                    <button
+                      type="button"
+                      disabled={page >= pageCount}
+                      onClick={() => changePage(page + 1)}
+                    >
+                      Next
+                    </button>
+                    <button
+                      type="button"
+                      disabled={page >= pageCount}
+                      onClick={() => changePage(pageCount)}
+                    >
+                      Last
+                    </button>
+                  </>
+                )}{" "}
                 <label>
-                  Page{" "}
-                  <input
-                    type="number"
-                    min="1"
-                    max={pageCount}
-                    value={jump || page}
-                    onChange={(event) => setJump(event.target.value)}
-                  />
+                  Rows per page
+                  <select
+                    value={limit}
+                    onChange={(event) => {
+                      navigate({
+                        limit:
+                          Number(event.target.value) === defaultLimit
+                            ? ""
+                            : event.target.value,
+                        page: "",
+                      });
+                      showResults();
+                    }}
+                  >
+                    {sizes.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
                 </label>
-                <span>of {pageCount}</span>
-                <button type="submit">Go</button>
-              </form>
-              <button
-                type="button"
-                disabled={page >= pageCount}
-                onClick={() => changePage(page + 1)}
-              >
-                Next
-              </button>
-              <button
-                type="button"
-                disabled={page >= pageCount}
-                onClick={() => changePage(pageCount)}
-              >
-                Last
-              </button>
-              <label>
-                Rows per page
-                <select
-                  value={limit}
-                  onChange={(event) =>
-                    navigate({
-                      limit:
-                        Number(event.target.value) === defaultLimit
-                          ? ""
-                          : event.target.value,
-                      page: "",
-                    })
-                  }
-                >
-                  {sizes.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </nav>
-          )}
+              </nav>
+            )}
         </>
       )}
     </div>

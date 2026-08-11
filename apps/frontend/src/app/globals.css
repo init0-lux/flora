@@ -967,6 +967,7 @@ a.teaser:hover {
   font-size: 0.8rem;
 }
 @media (min-width: 768px) {
+  main .records th[data-numeric],
   .records
     td:is(
       [data-label^="Total outputs"],
@@ -1014,6 +1015,11 @@ a.teaser:hover {
     font-size: 0.845rem;
     text-align: left;
     overflow-wrap: anywhere;
+  }
+  main .records tbody tr th[data-label]:before {
+    content: attr(data-label) " ";
+    color: var(--less);
+    font-weight: 400;
   }
   main .records tbody tr td[data-label]:before {
     content: attr(data-label);

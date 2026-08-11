@@ -70,7 +70,11 @@ function Table({
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column} scope="col">
+              <th
+                key={column}
+                scope="col"
+                data-numeric={/^(Total outputs|Fee) /.test(column) || undefined}
+              >
                 {column}
               </th>
             ))}
@@ -377,7 +381,9 @@ function TransactionCollection({ rows, block }: { rows: Tx[]; block?: Block }) {
             <tr key={tx.txid}>
               {block ? (
                 <>
-                  <th scope="row">{quantity(tx.position)}</th>
+                  <th scope="row" data-label="Position">
+                    {quantity(tx.position)}
+                  </th>
                   <td data-label="Transaction ID">
                     <IdLink type="tx" id={tx.txid} n={8} />
                   </td>
@@ -493,7 +499,7 @@ export function BlockDetail({ block }: { block: Block }) {
       <nav aria-label="Adjacent blocks" className={styles.neighbors}>
         {previous ? (
           <Link prefetch={false} href={href("/block/" + previous.hash)}>
-            ← Previous block · {quantity(previous.height)}
+            ← Previous block <span>{quantity(previous.height)}</span>
           </Link>
         ) : (
           <span className="muted">
@@ -506,7 +512,7 @@ export function BlockDetail({ block }: { block: Block }) {
         )}
         {next ? (
           <Link prefetch={false} href={href("/block/" + next.hash)}>
-            Next block · {quantity(next.height)} →
+            Next block → <span>{quantity(next.height)}</span>
           </Link>
         ) : (
           <span className="muted">

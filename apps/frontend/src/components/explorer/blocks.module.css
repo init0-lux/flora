@@ -106,3 +106,21 @@
     text-align: right;
   }
 }
+.neighbors a span {
+  margin-inline-start: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .neighbors a span {
+    display: block;
+    margin: 0;
+    font-weight: 600;
+  }
+}
+@media (min-width: 768px) and (max-width: 1120px) {
+  .table th,
+  .table td {
+    padding-inline: 0.45rem;
+    font-size: 0.84rem;
+  }
+}
