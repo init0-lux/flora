@@ -63,14 +63,19 @@ function Page({ section, id }: { section: string; id?: string }) {
     case "mempool":
       return (
         <>
+          <p className="eyebrow">
+            {db.manifest.id} · Blocks {range}
+          </p>
           <h1>Mempool unavailable</h1>
           <p>This snapshot covers confirmed transactions only.</p>
-          <Link href={href("network")}>Explore network activity →</Link>
+          <Link className="button" href={href("network")}>
+            Explore network activity →
+          </Link>
         </>
       );
   }
   return (
-    <>
+    <section className="recovery">
       <p className="eyebrow">404 · Flora</p>
       <h1>
         {id === "edition"
@@ -100,7 +105,7 @@ function Page({ section, id }: { section: string; id?: string }) {
       </p>
       <SearchField />
       <Examples />
-    </>
+    </section>
   );
 }
 export function ExplorerApp({

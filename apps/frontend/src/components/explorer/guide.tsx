@@ -235,9 +235,10 @@ export function Dataset() {
           <div>
             <h3>FLO data review</h3>
             <p>
-              {quantity(reviewed)} reviewed payloads are readable. The edition
-              withholds {quantity(withheld)} payloads and records{" "}
-              {quantity(unknown)} with unknown message state.{" "}
+              {quantity(reviewed)} reviewed{" "}
+              {reviewed === 1 ? "message is" : "messages are"} readable.
+              Withheld messages · {quantity(withheld)}. Unknown message status ·{" "}
+              {quantity(unknown)}.{" "}
               {demo
                 ? "The fixture includes synthetic Trace examples."
                 : "The synthetic edition contains the Trace examples."}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { fmtDate, quantity, utcTime, type Tx } from "@/lib/snapshot";
 import { escapeControls, formatJson, parsesJson } from "@/lib/format";
+import { traceIDs } from "@/lib/garden";
 import { messageSearch } from "@/lib/search";
 import { Collection, rangeFilters, type Filter } from "./collection";
 import { changeQuery, useExplorer, useParams } from "./context";
@@ -131,10 +132,16 @@ function MessageBody({
 }
 
 export function MessageViewer({ tx }: { tx: Tx }) {
+  const { db, href } = useExplorer();
   return (
     <section className="section" id="flo-data" aria-labelledby="flo-data-title">
       <div className="sectionTitle">
         <h2 id="flo-data-title">FLO data</h2>
+        {db.demo && traceIDs.includes(tx.txid) && (
+          <Link prefetch={false} href={href("tx/" + tx.txid + "?tab=trace")}>
+            Trace history →
+          </Link>
+        )}
       </div>
       <MessageBody key={tx.txid} tx={tx} />
     </section>
@@ -212,6 +219,7 @@ export function DataPage() {
     [db],
   );
 
+  const readable = rows.filter((row) => row.text !== undefined).length;
   const matcher = validQuery(active) ? literalMatch(active) : undefined;
   const visible = active
     ? matcher
@@ -238,10 +246,14 @@ export function DataPage() {
       key: "format",
       label: "Representation",
       type: "select",
-      options: Object.entries(formats)
-        .map(([value, label]) => ({ value, label }))
-        .filter(({ value }) => rows.some((row) => row.format === value)),
-      test: (row, value) => row.format === value,
+      options: [
+        { value: "readable", label: "Readable messages" },
+        ...Object.entries(formats)
+          .map(([value, label]) => ({ value, label }))
+          .filter(({ value }) => rows.some((row) => row.format === value)),
+      ],
+      test: (row, value) =>
+        value === "readable" ? row.text !== undefined : row.format === value,
     },
   ];
 
@@ -271,11 +283,28 @@ export function DataPage() {
       <header>
         <h1>FLO Data</h1>
         <p className="muted">
-          Explore {quantity(rows.length)} included messages. Anyone can write a
-          FLO message. Flora displays its contents.
+          {quantity(readable)} of {quantity(rows.length)} messages{" "}
+          {readable === 1 ? "is" : "are"} readable in this snapshot. Anyone can
+          publish a message. Flora does not verify its claims.
         </p>
         {db.manifest.examples.message && (
-          <p>
+          <p className={styles.actions}>
+            {readable < rows.length && (
+              <button
+                type="button"
+                className="button"
+                aria-pressed={params.get("format") === "readable"}
+                onClick={() =>
+                  changeQuery({
+                    format:
+                      params.get("format") === "readable" ? "" : "readable",
+                    page: "",
+                  })
+                }
+              >
+                Readable only
+              </button>
+            )}
             <Link
               href={href("/tx/" + db.manifest.examples.message + "#flo-data")}
             >
@@ -336,8 +365,8 @@ export function DataPage() {
           </div>
         </form>
         <p className="muted">
-          Search matches literal text regardless of case. Withheld and
-          undecodable content are outside the search index.
+          Searches readable text only, ignoring case. Withheld messages appear
+          as transaction details only.
         </p>
         {(error || (active && !matcher)) && (
           <p role="alert">{error || "Enter 2 to 128 characters."}</p>
@@ -401,11 +430,11 @@ export function DataPage() {
                     {fmtDate(tx.time)}, {utcTime(tx.time)} UTC
                   </time>
                 </div>
-                <p dir="ltr" className={styles.preview}>
-                  {text === undefined
-                    ? unavailable(tx)
-                    : previewText(text, highlight)}
-                </p>
+                {text !== undefined && (
+                  <p dir="ltr" className={styles.preview}>
+                    {previewText(text, highlight)}
+                  </p>
+                )}
                 <div className={styles.actions}>
                   <IdLink type="tx" id={tx.txid} anchor="#flo-data" />
                   <Link
@@ -414,6 +443,14 @@ export function DataPage() {
                   >
                     Open transaction
                   </Link>
+                  {db.demo && traceIDs.includes(tx.txid) && (
+                    <Link
+                      prefetch={false}
+                      href={href("tx/" + tx.txid + "?tab=trace")}
+                    >
+                      Trace history →
+                    </Link>
+                  )}
                 </div>
                 {text !== undefined && (
                   <details className={styles.details}>

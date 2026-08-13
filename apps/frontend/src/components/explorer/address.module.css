@@ -1,7 +1,7 @@
 .lookup {
   display: grid;
   gap: 1rem;
-  padding-block: clamp(2rem, 8vw, 5rem) 1.75rem;
+  padding-bottom: 0.5rem;
   max-width: 39rem;
 }
 
@@ -14,6 +14,17 @@
   overflow-wrap: anywhere;
 }
 
+.lookup p {
+  margin: 0;
+}
+.lookup + section {
+  max-width: 39rem;
+}
+.lookup + section .examples a {
+  display: block;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
 .examples svg {
   display: inline;
   vertical-align: middle;

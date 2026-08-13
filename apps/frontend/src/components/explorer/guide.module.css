@@ -1,5 +1,5 @@
 .guide {
-  padding-block: clamp(2.25rem, 6vw, 5rem);
+  padding-bottom: 1.5rem;
 }
 .guide section > h2 {
   margin-bottom: 0.85rem;
@@ -10,8 +10,7 @@
   max-width: 72ch;
 }
 .intro {
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1.55rem;
+  padding-bottom: 0.5rem;
 }
 .intro h1 {
   margin-block: 0.25rem 0.6rem;
@@ -143,6 +142,9 @@
 }
 .codePanel pre {
   max-height: 34rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 0;
   overflow: auto;
   margin: 0;
   padding: 0.85rem 1rem;

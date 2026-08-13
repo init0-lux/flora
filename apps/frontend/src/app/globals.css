@@ -386,13 +386,13 @@ small {
   text-decoration: underline;
   margin-left: 16px;
 }
-footer {
+.site > footer {
   padding: 26px 0;
   border-top: 1px solid var(--line);
   margin-top: 36px;
   font-size: 0.83rem;
 }
-footer a:first-child {
+.site > footer a:first-child {
   margin-right: auto;
   font-family: var(--mono);
 }
@@ -407,10 +407,10 @@ footer a:first-child {
     color-mix(in srgb, var(--wash) 76%, var(--paper)) 58%,
     var(--wash)
   );
-  overflow: clip;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 .hero:focus-within {
-  overflow: visible;
   position: relative;
   z-index: 4;
 }
@@ -809,7 +809,7 @@ a.teaser:hover {
     margin: 0;
     justify-self: start;
   }
-  footer a:first-child {
+  .site > footer a:first-child {
     width: 100%;
   }
 }
@@ -1085,4 +1085,23 @@ p a {
   .stats dt {
     line-height: 1.4;
   }
+}
+.edition[data-demo] {
+  background: #f5e9cf;
+  color: #68410e;
+}
+.dark .edition[data-demo] {
+  background: #44341c;
+  color: #ffda94;
+}
+.recovery {
+  max-width: 40rem;
+}
+.recovery .finder {
+  margin-top: 1.5rem;
+}
+.suggest [role="alert"] a {
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

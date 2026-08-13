@@ -183,7 +183,12 @@ export function Shell({
           </Link>
           <nav aria-label="Main">{primary.map(nav)}</nav>
           <div className="tools">
-            <Link className="edition" prefetch={false} href={href("/snapshot")}>
+            <Link
+              className="edition"
+              data-demo={db.demo || undefined}
+              prefetch={false}
+              href={href("/snapshot")}
+            >
               <CalendarDays size={14} />
               {db.demo ? (
                 "Synthetic demo"

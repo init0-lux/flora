@@ -104,3 +104,40 @@
 .details .viewer {
   margin-top: 0.75rem;
 }
+.page header p:last-child,
+.results {
+  margin-block: 0;
+}
+.search input {
+  flex-basis: 9rem;
+  min-height: 44px;
+}
+.search p {
+  font-size: 0.85rem;
+}
+.row .metadata + .actions {
+  margin-top: 0.45rem;
+}
+.row .actions a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.row .actions :global(.idLink) a {
+  text-decoration: none;
+}
+.preview mark {
+  color: #163e30;
+}
+@media (min-width: 850px) {
+  .row:not(:has(.preview)) {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-block: 0.8rem;
+  }
+  .row .metadata + .actions {
+    margin-top: 0;
+  }
+}
