@@ -282,3 +282,135 @@
     flex: 1 1 8rem;
   }
 }
+.explainer,
+.coverage p,
+.status {
+  color: var(--less);
+  margin: 0;
+}
+.explainer {
+  flex-basis: 100%;
+}
+.status {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.heading {
+  gap: 0.4rem 0.6rem;
+}
+.filters {
+  margin: 0;
+  min-width: 0;
+  border-radius: 0.65rem;
+  font-size: 0.86rem;
+}
+.filters .field {
+  flex: 1 1 9rem;
+}
+.filters :is(select, input) {
+  width: 100%;
+  background: var(--surface);
+}
+.filters legend,
+.field {
+  font-weight: 500;
+}
+.field :is(input, select) {
+  font-weight: 400;
+}
+.trace .controls {
+  gap: 0;
+  border-radius: 0.5rem;
+  background: var(--wash);
+  padding: 0.2rem;
+}
+.trace .controls button {
+  border-color: transparent;
+  border-radius: 0.38rem;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.trace .controls button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 3px #102a1926;
+}
+.trace .controls button:hover {
+  color: var(--spot);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.trace .event {
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.55rem;
+  border-radius: 0.45rem;
+  padding: 0.75rem;
+}
+.event span:nth-last-child(-n + 2) {
+  grid-column: 1/-1;
+  color: var(--less);
+  font-size: 0.8rem;
+}
+.eventLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.trace .inspect {
+  display: none;
+}
+.facts {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.facts > div:nth-child(2),
+.facts > div:last-child {
+  grid-column: 1/-1;
+}
+.facts dt {
+  color: var(--less);
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+@media (max-width: 700px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    padding: 0.65rem;
+  }
+  .filters :is(select, input) {
+    padding: 0.3rem;
+    font-size: 0.77rem;
+  }
+  .trace .inspect {
+    display: inline-block;
+    background: var(--wash);
+  }
+  .toolbar .controls {
+    width: 100%;
+  }
+  .toolbar .controls button {
+    flex: 1;
+    padding-inline: 0.2rem;
+  }
+  .trace .toolbar > button {
+    border: 0;
+    padding: 0;
+    color: var(--spot);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .trace {
+    gap: 0.75rem;
+  }
+  .toolbar {
+    gap: 0;
+  }
+}
+@media (max-width: 360px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

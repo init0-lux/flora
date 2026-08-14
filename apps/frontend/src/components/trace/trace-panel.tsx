@@ -4,7 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, GitBranch } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import styles from "./trace.module.css";
 import type { TraceData, TraceLink, TraceRecord } from "./types";
 
@@ -59,7 +65,11 @@ function TraceCompare({
   other?: TraceRecord;
   links: TraceLink[];
 }) {
+  const differentCards = Boolean(
+    chosen.card && other?.card && chosen.card !== other.card,
+  );
   const compatible =
+    !differentCards &&
     chosen.payload.kind === "readable" &&
     other?.payload.kind === "readable" &&
     Boolean(chosen.payload.schema) &&
@@ -77,6 +87,10 @@ function TraceCompare({
       : [];
   const renderFacts = (item: TraceRecord) => (
     <>
+      <p>
+        {item.card ?? "Unassigned"}
+        {item.earlierContext && " · Earlier context"}
+      </p>
       <p className={styles.hash}>{item.id}</p>
       <dl className={styles.facts}>
         <div>
@@ -132,7 +146,8 @@ function TraceCompare({
             >
               {records.map((record) => (
                 <option key={record.id} value={record.id}>
-                  {record.operation} · {shortId(record.id)}
+                  {record.operation} · Block {record.height} ·{" "}
+                  {shortId(record.id)}
                 </option>
               ))}
             </select>
@@ -151,18 +166,31 @@ function TraceCompare({
                 .filter((record) => record.id !== chosen.id)
                 .map((record) => (
                   <option key={record.id} value={record.id}>
-                    {record.operation} · {shortId(record.id)}
+                    {record.operation} · Block {record.height} ·{" "}
+                    {shortId(record.id)}
                   </option>
                 ))}
             </select>
           </label>
-          {other && renderFacts(other)}
+          {other ? (
+            renderFacts(other)
+          ) : (
+            <p className="muted">
+              Choose another event from the same card to compare readable
+              fields.
+            </p>
+          )}
         </section>
       </div>
       {other && (
         <section className={styles.card}>
           <h3>Payload comparison</h3>
-          {compatible ? (
+          {differentCards ? (
+            <p>
+              These events belong to different cards. No revision can be
+              inferred.
+            </p>
+          ) : compatible ? (
             fields.length ? (
               <ul className={styles.list}>
                 {fields.map((field) => {
@@ -173,8 +201,14 @@ function TraceCompare({
                       <strong>{field}</strong> ·{" "}
                       {first === second ? "Unchanged" : "Changed"}
                       <div className={styles.split}>
-                        <span>{first ?? "Absent"}</span>
-                        <span>{second ?? "Absent"}</span>
+                        <div>
+                          <small>First record</small>
+                          <p>{first ?? "Absent"}</p>
+                        </div>
+                        <div>
+                          <small>Second record</small>
+                          <p>{second ?? "Absent"}</p>
+                        </div>
                       </div>
                     </li>
                   );
@@ -229,6 +263,12 @@ export function TracePanel(props: TracePanelProps) {
               ? "Linked records"
               : "Card history"}
         </h2>
+        {query.data?.identityKnown && (
+          <p className={styles.explainer}>
+            Synthetic FloCard history follows references between messages. Use
+            the transaction view to trace funds.
+          </p>
+        )}
       </header>
       {query.isPending && <p role="status">Loading Trace history…</p>}
       {query.isError && (
@@ -323,6 +363,10 @@ function TraceGraph({
               </span>
             )}
             <strong>{record.operation}</strong>
+            <span className={styles.nodeMeta}>{record.card}</span>
+            {record.earlierContext && (
+              <span className={styles.branchLabel}>Earlier context</span>
+            )}
           </span>
           <span className={styles.nodeMeta}>
             <span>Block {record.height}</span>
@@ -362,6 +406,7 @@ function TraceHistory({
   accountHref,
 }: TracePanelProps & { data: TraceData }) {
   const params = useSearchParams();
+  const inspector = useRef<HTMLElement>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const mode = params.get("view");
   const view = views.find((name) => name.toLowerCase() === mode) ?? "Timeline";
@@ -581,17 +626,22 @@ function TraceHistory({
         </button>
       </div>
       <p role="status" className={styles.status}>
-        {copyStatus || `${visible.length} of ${records.length} events`}
+        {copyStatus ||
+          `${visible.length} of ${records.length} ${records.length === 1 ? "event" : "events"}`}
       </p>
       {selected && !byId.has(selected) && (
         <p>The selected record is unavailable in this scope.</p>
       )}
-      {visible.length === 0 && (
-        <p>
-          {records.length
-            ? "No events match these filters."
-            : "No Trace events in this dataset."}
-        </p>
+      {from && to && from > to ? (
+        <p role="alert">Choose an end date on or after the start date.</p>
+      ) : (
+        visible.length === 0 && (
+          <p>
+            {records.length
+              ? "No events match these filters."
+              : "No Trace events in this dataset."}
+          </p>
+        )
       )}
       {chosenHidden && (
         <p>
@@ -637,7 +687,9 @@ function TraceHistory({
                         <span>
                           Block {record.height} · <RecordTime record={record} />
                         </span>
-                        <span className={styles.hash}>{record.id}</span>
+                        <span className={styles.hash} title={record.id}>
+                          {shortId(record.id)}
+                        </span>
                       </button>
                       {incoming.map((link) => (
                         <p key={link.from}>
@@ -647,12 +699,28 @@ function TraceHistory({
                             " · Hidden by filters"}
                         </p>
                       ))}
-                      {scope === "account" && !record.earlierContext && (
-                        <Link prefetch={false} href={traceHref(record)}>
-                          Follow record{" "}
-                          <ArrowUpRight aria-hidden="true" size={13} />
-                        </Link>
-                      )}
+                      <div className={styles.eventLinks}>
+                        {chosen?.id === record.id && (
+                          <button
+                            type="button"
+                            className={styles.inspect}
+                            onClick={() => {
+                              inspector.current?.focus({ preventScroll: true });
+                              inspector.current?.scrollIntoView({
+                                block: "start",
+                              });
+                            }}
+                          >
+                            View details ↓
+                          </button>
+                        )}
+                        {scope === "account" && !record.earlierContext && (
+                          <Link prefetch={false} href={traceHref(record)}>
+                            Follow record{" "}
+                            <ArrowUpRight aria-hidden="true" size={13} />
+                          </Link>
+                        )}
+                      </div>
                     </li>
                   );
                 })}
@@ -669,6 +737,8 @@ function TraceHistory({
           </div>
           {chosen && (
             <aside
+              ref={inspector}
+              tabIndex={-1}
               className={styles.card}
               aria-label="Selected record"
               aria-live="polite"
