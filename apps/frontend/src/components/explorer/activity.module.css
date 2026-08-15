@@ -223,3 +223,22 @@
     grid-column: 1/-1;
   }
 }
+@media (max-width: 480px) {
+  form.controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  form.controls .control {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  form.controls input {
+    flex: 1;
+    width: 0;
+  }
+  .chartMeta p {
+    margin-block: 0.3rem;
+  }
+}

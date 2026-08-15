@@ -148,6 +148,7 @@ export function Collection<T>({
   const [jump, setJump] = useState<string | null>(null);
   const countRef = useRef<HTMLParagraphElement>(null);
   const [exportState, setExportState] = useState("");
+  const exportMenu = useRef<HTMLDetailsElement>(null);
   const exportTask = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -155,9 +156,20 @@ export function Collection<T>({
       setDraft(null);
       setJump(null);
     };
+    function closeExport(event: PointerEvent) {
+      const menu = exportMenu.current;
+      if (
+        menu?.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      )
+        menu.open = false;
+    }
+    document.addEventListener("pointerdown", closeExport);
     window.addEventListener("popstate", read);
     window.addEventListener("flora-query", read);
     return () => {
+      document.removeEventListener("pointerdown", closeExport);
       window.removeEventListener("popstate", read);
       window.removeEventListener("flora-query", read);
       exportTask.current?.abort();
@@ -408,7 +420,16 @@ export function Collection<T>({
             </label>
           </>
         )}
-        <details className={styles.export}>
+        <details
+          className={styles.export}
+          ref={exportMenu}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && event.currentTarget.open) {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
+        >
           <summary>Export CSV</summary>
           <div className={styles.exportPanel}>
             <button

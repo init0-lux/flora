@@ -19,7 +19,8 @@
 }
 
 .search input {
-  flex: 1 1 16rem;
+  flex: 1 1 9rem;
+  min-height: 44px;
   min-width: 0;
   max-width: 34rem;
   font: inherit;
@@ -86,7 +87,7 @@
 }
 
 .preview mark {
-  color: var(--ink);
+  color: #163e30;
   background: var(--lime);
 }
 
@@ -108,10 +109,7 @@
 .results {
   margin-block: 0;
 }
-.search input {
-  flex-basis: 9rem;
-  min-height: 44px;
-}
+
 .search p {
   font-size: 0.85rem;
 }
@@ -125,9 +123,7 @@
 .row .actions :global(.idLink) a {
   text-decoration: none;
 }
-.preview mark {
-  color: #163e30;
-}
+
 @media (min-width: 850px) {
   .row:not(:has(.preview)) {
     display: flex;

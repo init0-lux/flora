@@ -318,25 +318,25 @@
 .field :is(input, select) {
   font-weight: 400;
 }
-.trace .controls {
+.toolbar .controls {
   gap: 0;
   border-radius: 0.5rem;
   background: var(--wash);
   padding: 0.2rem;
 }
-.trace .controls button {
+.toolbar .controls button {
   border-color: transparent;
   border-radius: 0.38rem;
   background: transparent;
   font-size: 0.88rem;
   font-weight: 500;
 }
-.trace .controls button[aria-pressed="true"] {
+.toolbar .controls button[aria-pressed="true"] {
   color: var(--ink);
   background: var(--surface);
   box-shadow: 0 1px 3px #102a1926;
 }
-.trace .controls button:hover {
+.toolbar .controls button:hover {
   color: var(--spot);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -364,9 +364,11 @@
 .facts {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
-.facts > div:nth-child(2),
 .facts > div:last-child {
   grid-column: 1/-1;
+}
+.facts > div {
+  min-width: 0;
 }
 .facts dt {
   color: var(--less);
@@ -413,4 +415,21 @@
   .filters {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.diffLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.diffLabel span {
+  font-size: 0.8rem;
+  color: var(--less);
+}
+.diffLabel [data-changed="true"] {
+  padding: 0.12rem 0.5rem;
+  background: var(--wash);
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 600;
 }

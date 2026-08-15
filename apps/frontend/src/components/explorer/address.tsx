@@ -624,7 +624,6 @@ function Analytics({ account }: { account: Account }) {
                         : ""),
                   )}
                   prefetch={false}
-                  aria-label={`${day.key}, ${day.count} transactions. View address transactions on this UTC day`}
                 >
                   <span>{day.key}</span>
                   <span className={styles.track} aria-hidden="true">
@@ -632,7 +631,14 @@ function Analytics({ account }: { account: Account }) {
                       style={{ width: `${(day.count / maximum) * 100}%` }}
                     />
                   </span>
-                  <span>{day.count}</span>
+                  <span>
+                    {day.count}
+                    <span className={styles.srOnly}>
+                      {" "}
+                      {day.count === 1 ? "transaction" : "transactions"} on this
+                      UTC day
+                    </span>
+                  </span>
                 </Link>
               </li>
             ))}

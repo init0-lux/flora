@@ -226,6 +226,10 @@
 .dialogBody p {
   margin: 0;
 }
+.dialogBody :global(.button[aria-label="Close QR code"]) {
+  width: 44px;
+  padding: 0;
+}
 .dialogBody > div:first-child {
   margin: 0;
   width: 100%;
@@ -299,4 +303,12 @@
   .breakdown {
     min-width: 0;
   }
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -87,7 +87,7 @@
   gap: 0.45rem;
   color: var(--spot);
 }
-.recordLink {
+.guide .recordLink {
   display: flex;
   width: fit-content;
   margin-top: 0.65rem;

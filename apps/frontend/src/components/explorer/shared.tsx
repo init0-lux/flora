@@ -113,8 +113,13 @@ export function Tabs({ items }: { items: string[] }) {
           role="tab"
           tabIndex={k === active ? 0 : -1}
           aria-selected={k === active}
-          onClick={() => {
-            if (k !== active) changeQuery({ tab: i ? k : "" }, true);
+          onClick={(event) => {
+            if (k === active) return;
+            const tab = event.currentTarget;
+            changeQuery({ tab: i ? k : "" }, true);
+            requestAnimationFrame(() =>
+              tab.scrollIntoView({ block: "nearest" }),
+            );
           }}
           onKeyDown={(e) => {
             const to: Record<string, number> = {

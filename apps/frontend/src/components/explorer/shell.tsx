@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useTheme } from "next-themes";
 import {
   ArrowUpRight,
@@ -35,7 +36,8 @@ export function Dialog({
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
   }, []);
-  return (
+  // A table cell's width and text styles should never constrain an open dialog.
+  return createPortal(
     <dialog
       ref={ref}
       className="modal"
@@ -54,7 +56,8 @@ export function Dialog({
         </div>
         {children}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
 function Preferences() {

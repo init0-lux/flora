@@ -138,7 +138,21 @@ export function MessageViewer({ tx }: { tx: Tx }) {
       <div className="sectionTitle">
         <h2 id="flo-data-title">FLO data</h2>
         {db.demo && traceIDs.includes(tx.txid) && (
-          <Link prefetch={false} href={href("tx/" + tx.txid + "?tab=trace")}>
+          <Link
+            prefetch={false}
+            href={href("tx/" + tx.txid + "?tab=trace")}
+            onNavigate={(event) => {
+              event.preventDefault();
+              changeQuery({ tab: "trace" }, true);
+              requestAnimationFrame(() => {
+                const tab = document.querySelector<HTMLElement>(
+                  'main [role="tab"][aria-selected="true"]',
+                );
+                tab?.focus({ preventScroll: true });
+                tab?.scrollIntoView({ block: "start" });
+              });
+            }}
+          >
             Trace history →
           </Link>
         )}

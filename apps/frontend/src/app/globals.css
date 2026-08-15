@@ -966,7 +966,7 @@ a.teaser:hover {
   font-weight: 400;
   font-size: 0.8rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 980px) {
   main .records th[data-numeric],
   .records
     td:is(
@@ -986,7 +986,7 @@ a.teaser:hover {
     font-size: 0.965rem;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 979px) {
   main table.records,
   main table.records tbody {
     display: block;
@@ -1104,4 +1104,22 @@ p a {
   display: block;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+@media (min-width: 720px) and (max-width: 979px) {
+  main table.records tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main table.records tbody tr {
+    border-bottom: 1px solid var(--line);
+  }
+  main .records tbody tr:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+}
+@media (max-width: 370px) {
+  main .records tbody td[data-label="Difficulty"] {
+    grid-column: 1/-1;
+    order: 1;
+  }
 }

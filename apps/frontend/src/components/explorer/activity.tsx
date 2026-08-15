@@ -377,18 +377,21 @@ export function Timeline({
   page: Block[];
 }) {
   const { db, href } = useExplorer();
-  const [narrow, setNarrow] = useState(false);
+  const chart = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(24);
   const [end, setEnd] = useState<number>();
   const [selected, setSelected] = useState<number>();
   const [jump, setJump] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 40rem)");
-    const read = () => setNarrow(media.matches);
-    read();
-    media.addEventListener("change", read);
-    return () => media.removeEventListener("change", read);
+    if (!chart.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const cells = Math.floor(entry.contentRect.width / 36);
+      setWidth(Math.max(1, Math.min(24, cells)));
+    });
+    observer.observe(chart.current);
+    return () => observer.disconnect();
   }, []);
 
   const blocks = [...db.blocks].reverse();
@@ -399,7 +402,6 @@ export function Timeline({
     -1,
   );
   const highest = blocks.findIndex((block) => block.height === highestHeight);
-  const width = narrow ? 8 : 24;
   const last = Math.min(
     end ?? (highest < 0 ? blocks.length - 1 : highest),
     blocks.length - 1,
@@ -479,6 +481,7 @@ export function Timeline({
       </div>
       {error && <p role="alert">{error}</p>}
       <div
+        ref={chart}
         className={styles.chartOverflow}
         onKeyDown={(event) => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -527,7 +530,8 @@ export function Timeline({
           <span role="status">
             <strong>Block {quantity(active.height)}</strong> ·{" "}
             {stamp(active.time)} · {quantity(active.size)} bytes ·{" "}
-            {quantity(active.txids.length)} transactions
+            {quantity(active.txids.length)}{" "}
+            {active.txids.length === 1 ? "transaction" : "transactions"}
           </span>
           <Link prefetch={false} href={href(blockLink(active))}>
             Open block

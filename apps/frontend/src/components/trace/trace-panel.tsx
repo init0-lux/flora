@@ -198,8 +198,12 @@ function TraceCompare({
                   const second = other.payload.fields?.[field];
                   return (
                     <li key={field}>
-                      <strong>{field}</strong> ·{" "}
-                      {first === second ? "Unchanged" : "Changed"}
+                      <div className={styles.diffLabel}>
+                        <strong>{field}</strong>
+                        <span data-changed={first !== second}>
+                          {first === second ? "Unchanged" : "Changed"}
+                        </span>
+                      </div>
                       <div className={styles.split}>
                         <div>
                           <small>First record</small>
@@ -649,14 +653,32 @@ function TraceHistory({
           available.
         </p>
       )}
-      {view === "Compare" && chosen && (
-        <TraceCompare
-          records={records}
-          chosen={chosen}
-          other={other?.id === chosen.id ? undefined : other}
-          links={data.links}
-        />
-      )}
+      {view === "Compare" &&
+        chosen &&
+        (records.length < 2 ? (
+          <section className={styles.card}>
+            <h3>Only one event in this history</h3>
+            <p>
+              Comparison needs two records. This snapshot includes one event for{" "}
+              {chosen.card ?? "this record"}.
+            </p>
+            <div className={styles.eventLinks}>
+              <button
+                type="button"
+                onClick={() => updateTrace({ view: undefined })}
+              >
+                Return to timeline
+              </button>
+            </div>
+          </section>
+        ) : (
+          <TraceCompare
+            records={records}
+            chosen={chosen}
+            other={other?.id === chosen.id ? undefined : other}
+            links={data.links}
+          />
+        ))}
       {view !== "Compare" && (
         <div className={styles.split}>
           <div className={styles.card}>
