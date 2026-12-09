@@ -179,3 +179,79 @@ test("distinguishes withheld FLO data from an empty message", async ({
   await page.goto(path("tx/" + spend) + "#flo-data");
   await expect(viewer).toContainText("No FLO data in this transaction.");
 });
+
+test("phone address overview keeps IDs, actions and the demo warning in reach", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(path("address/" + traceAccount) + "?tab=overview");
+  await expect(
+    page.getByRole("heading", { name: "Address overview" }),
+  ).toBeVisible();
+  const links = page.locator("main dd .idLink");
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    expect(
+      await link.evaluate((el) => el.getBoundingClientRect().right),
+    ).toBeLessThanOrEqual(320);
+  }
+  await page.getByRole("button", { name: "QR code", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Synthetic demo address",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Trace" }).click();
+  await page.getByRole("button", { name: /View details/ }).click();
+  await expect(
+    page.getByRole("complementary", { name: "Selected record" }),
+  ).toBeFocused();
+});
+
+test("Trace identifies earlier context and avoids comparing different cards as revisions", async ({
+  page,
+}) => {
+  await page.goto(path("tx/" + traceIDs[0]) + "?tab=trace&view=graph");
+  await expect(
+    page.getByRole("button", { name: /Earlier context/ }),
+  ).toContainText("Block 98");
+  await page.getByRole("link", { name: /Open account history/ }).click();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await page.getByLabel("First record").selectOption(traceIDs[0]);
+  await page.getByLabel("Second record").selectOption(traceIDs[3]);
+  await expect(page.getByText(/different cards/)).toBeVisible();
+  await expect(page.getByText("Changed", { exact: true })).toHaveCount(0);
+});
+
+test("message links open Trace across pages and on the same transaction", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(path("data"));
+  await page
+    .getByRole("link", { name: /Trace history/ })
+    .first()
+    .click();
+  const graph = page.getByRole("button", { name: "Graph", exact: true });
+  await expect(graph).toBeVisible();
+  await page.getByRole("tab", { name: "Transaction", exact: true }).click();
+  await page
+    .locator("#flo-data")
+    .getByRole("link", { name: /Trace history/ })
+    .click();
+  await expect(graph).toBeInViewport();
+  await expect(page.getByRole("tab", { name: "Trace" })).toBeFocused();
+});
+
+test("a single event explains why comparison is unavailable", async ({
+  page,
+}) => {
+  await page.goto(path("tx/" + traceIDs[3]) + "?tab=trace&view=compare");
+  await expect(
+    page.getByRole("heading", { name: "Only one event in this history" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Second record")).toHaveCount(0);
+  await page.getByRole("button", { name: "Return to timeline" }).click();
+  await expect(
+    page.getByRole("button", { name: "Timeline", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+});

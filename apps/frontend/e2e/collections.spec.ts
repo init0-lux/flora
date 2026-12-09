@@ -319,3 +319,26 @@ test.describe("touch chart navigation", () => {
     await expect(page).toHaveURL(/\?fromTime=\d+&toTime=\d+$/);
   });
 });
+
+test("full identifier dialog keeps the hash and copy action readable outside the table", async ({
+  page,
+}) => {
+  await page.goto(root + "tx/", { waitUntil: "networkidle" });
+  for (const width of [1360, 320]) {
+    await page.setViewportSize({ width, height: 840 });
+    const opener = page
+      .getByRole("button", { name: "Reveal full transaction ID" })
+      .first();
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Full transaction ID" });
+    await expect(dialog).toBeVisible();
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy();
+    const copy = dialog.getByRole("button", { name: "Copy transaction ID" });
+    await expect(copy).toBeInViewport();
+    expect(await copy.evaluate((el) => el.clientWidth)).toBeGreaterThan(120);
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+  }
+});

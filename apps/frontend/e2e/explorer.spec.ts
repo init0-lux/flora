@@ -245,7 +245,18 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         main + "data/",
         main + "snapshot/",
         main + "network/",
+        main + "address/",
+        main + "mempool/",
+        main + "saved/",
+        main + "tx/missing/",
         main + "developers/",
+        ...[
+          "transactions",
+          "overview",
+          "analytics",
+          "utxos",
+          "trace&view=compare",
+        ].map((tab) => garden + "address/" + traceAccount + "/?tab=" + tab),
         garden + "block/119/",
         garden + "tx/" + demo.manifest.examples.message + "/",
         trace,
@@ -358,4 +369,40 @@ test("mobile filter sheet discards drafts and desktop fingerprint is stable acro
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.keyboard.press("Escape");
   expect(await flower.innerHTML()).toBe(petals);
+});
+
+test("readable filter survives reload and the data output is distinguished from a spend", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(main + "data/", { waitUntil: "networkidle" });
+  const filter = page.getByRole("button", { name: "Readable only" });
+  await filter.click();
+  await expect(page).toHaveURL(/format=readable/);
+  await page.reload();
+  await expect(filter).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("link", { name: "Open transaction" }),
+  ).toHaveCount(1);
+  await page.getByRole("link", { name: "Open transaction" }).click();
+  await expect(page.locator("#output-0")).toContainText("unspendable");
+  await expect(page.locator("#output-0")).not.toContainText("Unspent at block");
+});
+
+test("phone paging starts at the next set of results and accepts a replacement page number", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto(main + "tx/", { waitUntil: "networkidle" });
+  const pager = page.getByRole("navigation", { name: /pagination/ });
+  await pager.getByRole("button", { name: "Next", exact: true }).click();
+  const result = page.getByRole("status").filter({ hasText: "26–42 of 42" });
+  await expect(result).toBeFocused();
+  await expect(result).toBeInViewport();
+  const number = pager.getByRole("spinbutton");
+  await number.clear();
+  await expect(number).toHaveValue("");
+  await number.fill("1");
+  await number.press("Enter");
+  await expect(page.getByText("1–25 of 42")).toBeInViewport();
 });
