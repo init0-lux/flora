@@ -1,66 +1,71 @@
 # Flora
 
-**A field guide to the FLO blockchain.** Look up a block, follow a transfer to the input that spent it, or read the data a transaction carries. Flora serves a frozen edition from ordinary static files. No wallet, account or running node is required.
+Flora is a read-only explorer for the FLO blockchain. Start with a block height, transaction ID or address. From there you can follow a payment down to the output index, read the transaction’s FLO data, or export the rows behind a search.
 
-[Run locally](#run-locally) · [Deploy](docs/DEPLOYMENT.md) · [Explore the frontend](apps/frontend/README.md) · [Data provenance](apps/frontend/snapshot/README.md) · [Product requirements](docs/PRD.md)
+[Run the demo](#run-the-demo) · [Deploy static files](docs/DEPLOYMENT.md) · [Backend](#backend) · [Verification](docs/VERIFICATION.md)
 
-![Flora’s desktop overview with block search, a botanical illustration and recent transactions](docs/images/overview.png)
+![Flora showing the mainnet capture, search and recent transactions](docs/images/overview.png)
 
-## Run locally
+## Run the demo
 
-With Docker and the Compose plugin, run this from the repository root.
+From the repository root, with Docker Compose installed, run
 
 ```sh
 docker compose -f docker-compose.demo.yml up --build
 ```
 
-Open [Flora on localhost](http://localhost:8080). To stop the demo, press Ctrl+C and run `docker compose -f docker-compose.demo.yml down`. For development without Docker, use the [pnpm setup](apps/frontend/README.md#development).
+Open [localhost:8080](http://localhost:8080). The container serves prebuilt files on loopback. It needs no FLO node, database or API key. Set `FLORA_DEMO_PORT` if port 8080 is taken. Stop it with `docker compose -f docker-compose.demo.yml down`.
 
-## Try three paths
+<img align="right" width="225" src="docs/images/mobile.png" alt="Flora on a phone in dark mode">
 
-<img align="right" width="246" src="docs/images/mobile.png" alt="Flora on a phone in dark mode">
+### Check a transaction
 
-**Follow a payment.** Choose **Trace a transfer**. The selected output links to its spending input by transaction ID and index. Back returns to that output. The fee and total outputs are distinct, since a transfer can include change.
+1. Press `/`, enter `8632197` and open the block. The transaction list preserves the order in the block, starting at position zero.
+2. Return to the overview and choose **Trace a transfer**. Open the spending input, then go back. The selected output should still be in view. This link is the pair `(txid, output index)`. The address alone cannot tell you which output was spent.
+3. Open **FLO Data** and select **Readable only**. The capture includes twelve message-bearing transactions. One message passed review. The other eleven payloads are absent from the published files.
 
-**Read the ledger.** Press `/` and enter `8632197`. Inspect the block, filter its transactions and export the matching rows. Open **FLO Data** to inspect the reviewed message. Private text searches stay in memory until you choose to share one.
-
-**Inspect a revision.** Choose **Explore Trace** to switch to a fictional FloCard account. Filter the account to one card, open a revision and switch between Timeline, Graph and Compare. Two later records reference the same update. The graph follows explicit application references, independently of how each transaction was funded.
-
-The header identifies the edition. Settings include system, light and dark themes, compact rows, local or UTC time and exact base units. Saved records stay in the browser. Recent history is opt-in.
+A transaction’s total outputs can include change. An address’s net change during the capture tells you how much it received minus how much it spent. You need an opening balance to turn that into a balance at the cutoff.
 
 <br clear="right">
 
-![An earlier FloCard record and branching updates in the synthetic Trace inspector](docs/images/trace.png)
+### Follow a card revision
 
-## What the numbers mean
+Choose **Explore Trace** to open a synthetic FloCard account. Filter to `HERBARIUM-01`, follow the first update and open **Graph**. Two later updates reference the same record. Both branches are visible. A payment input and a reference inside an application message answer different questions.
 
-| Edition | Included records | Scope |
+![A FloCard revision with two successors and an earlier reference](docs/images/trace.png)
+
+## What the static site contains
+
+| Edition | Coverage | What you can establish |
 | --- | --- | --- |
-| `mainnet-v1` | 31 blocks, 42 transactions, heights 8,632,169–8,632,199 | Reviewed historical interval. One public message is readable and 11 payloads are withheld. Address pages show changes within the interval because opening balances are unavailable. |
-| `garden-v1` | 32 blocks, 95 transactions, heights 100–131 | Deterministic synthetic examples with known balances, a 55-transaction block, a zero-balance address and two cards. |
+| `mainnet-v1` | 31 blocks, 42 transactions, heights 8,632,169–8,632,199 | Historical activity within the interval. Opening balances are unknown. |
+| `garden-v1` | 32 synthetic blocks, 95 transactions, heights 100–131 | Known balances, a busy block, a fully spent address and two fictional cards. |
 
-All confirmations and unspent states refer to the edition’s last block. One FLO equals 100,000,000 base units. The explorer keeps amounts as integers and records unknown values separately from zero. Botanical fingerprints are decorative illustrations derived from a hash. Use the full ID for verification.
+Confirmations and spend status are relative to the last included block. Amounts are integers in units of 0.00000001 FLO. The header identifies the edition and record URLs include it, so a saved link retains its meaning across releases.
 
-## How it fits together
+The [source notes](apps/frontend/snapshot/README.md) explain what was collected and withheld. The [build](apps/frontend/scripts/publish.ts) validates the input before Next.js exports the site. The [export check](apps/frontend/scripts/check-export.ts) walks record links and assets. For static hosting, publish the contents of `apps/frontend/out/` and preserve the nested paths and custom 404 page.
 
-```mermaid
-flowchart LR
-    A[Reviewed FLO export] --> C[Validate and index]
-    B[Synthetic fixture] --> C
-    C --> D[Next.js static build]
-    D --> E[HTML, local assets and manifests]
-    E --> F[Static host]
-    F --> G[Browser search, charts and Trace]
+## Backend
+
+The Go services are a development pipeline. The [scanner](packages/indexer/scanner.go) polls a separately managed FLO Core node over JSON-RPC. [JetStream](packages/eventbus) carries block and mempool events to the [writer](packages/writer/writer.go). The writer updates [PostgreSQL](sql/migrations), which serves the [HTTP API](apps/api/main.go).
+
+The root Compose stack still serves the static frontend. Starting it against an empty database skips historical blocks because the scanner initializes at the node tip. A healthy HTTP process alone tells you nothing about whether the address history is complete. See the [integration assessment](docs/VERIFICATION.md#read-only-integration-assessment) for the outstanding checks.
+
+## Development
+
+Use Go 1.25 for the services and Node.js 22 or 24 with pnpm 10.28 for the frontend.
+
+```sh
+go test ./...
+cd apps/frontend
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Each record has its own HTML entry under `/s/{edition}/`. The [build check](apps/frontend/scripts/check-export.ts) walks generated links and verifies the local assets. GitHub Actions checks the root and subpath builds, unit tests and Playwright journeys. Deployment is a separate step.
+The development site runs on [localhost:3000](http://localhost:3000). The [frontend guide](apps/frontend/README.md) covers production builds, Playwright, mobile measurements and screenshot generation.
 
-### Backend development
+[Contributing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md) · [Product requirements](docs/PRD.md)
 
-The repository also contains a Go pipeline for operators working with a FLO node. The [indexer](apps/chain-indexer) sends events over NATS JetStream to the [state writer](apps/state-writer), which projects them into [PostgreSQL](sql). The [HTTP API](apps/api) reads the projections. The published frontend uses the bundled editions even alongside those services.
+## Reuse
 
-Live backfill, reorg recovery, FLO data parity and API compatibility still need validation. See the [live readiness checklist](docs/prd/release.md#live-behavior) before operating those services.
-
-[Contributing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md)
-
-The repository has no project-wide licence grant. Code licensing and redistribution terms for historical data require separate decisions before a public source release. The build includes third-party notices for the bundled frontend and fonts.
+The repository has no project-wide licence grant. Review source licensing and historical data redistribution rights separately before publishing a fork. The frontend build includes third-party notices for dependencies and fonts.
