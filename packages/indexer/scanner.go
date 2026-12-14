@@ -252,7 +252,7 @@ func extractBlockTxs(block *flo.Block) []models.Transaction {
 
 		for _, fvout := range ftx.Vout {
 			mvout := models.Vout{
-				Value: int64(fvout.Value * 1e8),
+				Value: int64(fvout.Value),
 				N:     fvout.N,
 			}
 			mvout.ScriptPubKeyHex = fvout.ScriptPubKey.Hex

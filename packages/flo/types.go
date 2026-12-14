@@ -25,27 +25,28 @@ type Block struct {
 
 // Transaction represents a FLO transaction from getrawtransaction verbose=true.
 type Transaction struct {
-	TxID          string `json:"txid"`
-	Hash          string `json:"hash"`
-	Version       int64  `json:"version"`
-	Size          int64  `json:"size"`
-	VSize         int64  `json:"vsize"`
-	Weight        int64  `json:"weight"`
-	LockTime      int64  `json:"locktime"`
-	Vin           []Vin  `json:"vin"`
-	Vout          []Vout `json:"vout"`
-	BlockHash     string `json:"blockhash,omitempty"`
-	BlockHeight   int64  `json:"blockheight,omitempty"`
-	Confirmations int64  `json:"confirmations,omitempty"`
-	BlockTime     int64  `json:"blocktime,omitempty"`
-	Time          int64  `json:"time,omitempty"`
+	FloData       *string `json:"floData"`
+	TxID          string  `json:"txid"`
+	Hash          string  `json:"hash"`
+	Version       int64   `json:"version"`
+	Size          int64   `json:"size"`
+	VSize         int64   `json:"vsize"`
+	Weight        int64   `json:"weight"`
+	LockTime      int64   `json:"locktime"`
+	Vin           []Vin   `json:"vin"`
+	Vout          []Vout  `json:"vout"`
+	BlockHash     string  `json:"blockhash,omitempty"`
+	BlockHeight   int64   `json:"blockheight,omitempty"`
+	Confirmations int64   `json:"confirmations,omitempty"`
+	BlockTime     int64   `json:"blocktime,omitempty"`
+	Time          int64   `json:"time,omitempty"`
 }
 
 // Vin represents a transaction input.
 type Vin struct {
 	Coinbase    string     `json:"coinbase,omitempty"`
 	TxID        string     `json:"txid,omitempty"`
-	Vout        int64      `json:"vout,omitempty"`
+	Vout        int64      `json:"vout"`
 	ScriptSig   *ScriptSig `json:"scriptSig,omitempty"`
 	Sequence    int64      `json:"sequence"`
 	TxInWitness []string   `json:"txinwitness,omitempty"`
@@ -53,7 +54,7 @@ type Vin struct {
 
 // Vout represents a transaction output.
 type Vout struct {
-	Value        float64      `json:"value"`
+	Value        Coins        `json:"value"`
 	N            int64        `json:"n"`
 	ScriptPubKey ScriptPubKey `json:"scriptPubKey"`
 }

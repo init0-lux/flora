@@ -33,7 +33,7 @@ func testRPCServer(t *testing.T, result interface{}, rpcErr *RPCError) *httptest
 			resp = rpcResponse{
 				JSONRPC: "1.0",
 				ID:      1,
-				Result:  (*json.RawMessage)(&raw),
+				Result:  raw,
 			}
 		}
 
@@ -142,7 +142,7 @@ func TestGetRawTransaction(t *testing.T) {
 		},
 		Vout: []Vout{
 			{
-				Value: 50.00000000,
+				Value: 5000000000,
 				N:     0,
 				ScriptPubKey: ScriptPubKey{
 					Asm:  "OP_DUP OP_HASH160 404371705fa9bd789a2fcd52d2c580b65d35549d OP_EQUALVERIFY OP_CHECKSIG",

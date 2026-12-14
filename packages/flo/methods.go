@@ -121,3 +121,19 @@ func (c *Client) GetNetworkInfo(ctx context.Context) (*NetworkInfo, error) {
 	}
 	return &info, nil
 }
+
+type Pending struct {
+	Size int64  `json:"size"`
+	Fee  *Coins `json:"fee"`
+	Time int64  `json:"time"`
+}
+
+func (c *Client) Mempool(ctx context.Context) (map[string]Pending, error) {
+	raw, err := c.call(ctx, "getrawmempool", []any{true})
+	if err != nil {
+		return nil, err
+	}
+	var entries map[string]Pending
+	err = json.Unmarshal(raw, &entries)
+	return entries, err
+}

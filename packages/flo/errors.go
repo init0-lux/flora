@@ -25,8 +25,8 @@ type rpcRequest struct {
 
 // rpcResponse represents a JSON-RPC 1.0 response.
 type rpcResponse struct {
-	JSONRPC string           `json:"jsonrpc"`
-	ID      int              `json:"id"`
-	Result  *json.RawMessage `json:"result"`
-	Error   *RPCError        `json:"error"`
+	JSONRPC string          `json:"jsonrpc"`
+	ID      int             `json:"id"`
+	Result  json.RawMessage `json:"result"`
+	Error   *RPCError       `json:"error"`
 }

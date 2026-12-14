@@ -46,6 +46,9 @@ func (c *Client) Ping(ctx context.Context) error {
 
 // call performs a JSON-RPC request with retry logic.
 func (c *Client) call(ctx context.Context, method string, params []any) (json.RawMessage, error) {
+	if params == nil {
+		params = []any{}
+	}
 	req := rpcRequest{
 		JSONRPC: "1.0",
 		ID:      1,
@@ -70,6 +73,9 @@ func (c *Client) call(ctx context.Context, method string, params []any) (json.Ra
 
 		result, err := c.do(ctx, body)
 		if err == nil {
+			if method != "ping" && bytes.Equal(result, []byte("null")) {
+				return nil, fmt.Errorf("flo: null result for %s", method)
+			}
 			return result, nil
 		}
 		lastErr = err
@@ -101,11 +107,14 @@ func (c *Client) do(ctx context.Context, body []byte) (json.RawMessage, error) {
 	}
 	defer resp.Body.Close()
 
-	respBody, err := io.ReadAll(resp.Body)
+	respBody, err := io.ReadAll(io.LimitReader(resp.Body, (128<<20)+1))
 	if err != nil {
 		return nil, fmt.Errorf("flo: read body: %w", err)
 	}
 
+	if len(respBody) > 128<<20 {
+		return nil, fmt.Errorf("flo: response too large")
+	}
 	var rpcResp rpcResponse
 	if err := json.Unmarshal(respBody, &rpcResp); err != nil {
 		return nil, fmt.Errorf("flo: unmarshal response: %w", err)
@@ -115,7 +124,10 @@ func (c *Client) do(ctx context.Context, body []byte) (json.RawMessage, error) {
 		return nil, rpcResp.Error
 	}
 
-	return *rpcResp.Result, nil
+	if resp.StatusCode != http.StatusOK || len(rpcResp.Result) == 0 {
+		return nil, fmt.Errorf("flo: invalid RPC response (HTTP %d)", resp.StatusCode)
+	}
+	return rpcResp.Result, nil
 }
 
 // backoff returns a duration for the given attempt number (1-based).
