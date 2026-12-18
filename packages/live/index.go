@@ -294,7 +294,11 @@ func (i *Index) queue(ctx context.Context, q pgx.Tx, batch *pgx.Batch, b *flo.Bl
     LEFT JOIN live.outputs p ON p.txid=$3 AND p.n=$4`, tx.TxID, n, in.TxID, in.Vout)
 		}
 		for _, out := range tx.Vout {
-			batch.Queue("INSERT INTO live.outputs VALUES($1,$2,$3,$4)", tx.TxID, out.N, int64(out.Value), owner(out))
+			address := owner(out)
+			if b.Height == 0 {
+				address = nil
+			}
+			batch.Queue("INSERT INTO live.outputs VALUES($1,$2,$3,$4)", tx.TxID, out.N, int64(out.Value), address)
 		}
 	}
 	return nil
