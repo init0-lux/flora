@@ -9,3 +9,8 @@ public/snapshots
 .env
 .env.*
 public/third-party-notices.txt
+
+live/.next
+live/out
+live/next-env.d.ts
+build

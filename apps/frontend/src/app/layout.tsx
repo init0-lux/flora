@@ -31,7 +31,7 @@ const mono = localFont({
   preload: false,
 });
 import "./globals.css";
-import { Providers } from "@/lib/providers";
+import { Providers } from "../lib/providers";
 export const metadata = {
   title: "Flora · FLO blockchain explorer",
   description:

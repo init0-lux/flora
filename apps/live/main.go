@@ -53,7 +53,7 @@ func run(ctx context.Context) error {
 	mux := http.NewServeMux()
 	api := idx.Handler()
 	for _, path := range []string{"/api/", "/health", "/ready"} {
-		mux.Handle(path, api)
+		mux.Handle("GET "+path, api)
 	}
 	if root := os.Getenv("FLORA_WEB"); root != "" {
 		index := filepath.Join(root, "index.html")
