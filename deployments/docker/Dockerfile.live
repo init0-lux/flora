@@ -1,0 +1,25 @@
+FROM golang:1.25-alpine AS api
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY packages/flo/ packages/flo/
+COPY packages/live/ packages/live/
+COPY apps/live/ apps/live/
+RUN CGO_ENABLED=0 go build -trimpath -o /flora ./apps/live
+
+FROM node:24-bookworm-slim AS web
+WORKDIR /app
+RUN npm install --global pnpm@10.28.0
+COPY apps/frontend/package.json apps/frontend/pnpm-lock.yaml apps/frontend/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY apps/frontend/ ./
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN pnpm build:live && chmod -R a+rX live/out
+
+FROM scratch
+COPY --from=api /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=api /flora /flora
+COPY --from=web /app/live/out/ /web/
+USER 65532:65532
+ENV FLORA_LISTEN=:8080 FLORA_WEB=/web
+EXPOSE 8080
+ENTRYPOINT ["/flora"]

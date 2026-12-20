@@ -1,0 +1,16 @@
+**
+!go.mod
+!go.sum
+!apps/live/*.go
+!packages/flo/*.go
+!packages/live/*.go
+!packages/live/schema.sql
+!apps/frontend/package.json
+!apps/frontend/pnpm-lock.yaml
+!apps/frontend/pnpm-workspace.yaml
+!apps/frontend/tsconfig.json
+!apps/frontend/scripts/notices.mjs
+!apps/frontend/src/**
+!apps/frontend/live/app/**
+!apps/frontend/live/tsconfig.json
+!apps/frontend/live/next.config.ts

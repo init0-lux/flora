@@ -1,0 +1,40 @@
+name: flora-live
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flora
+      POSTGRES_USER: flora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - chain:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "flora", "-d", "flora"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  explorer:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile.live
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_URL: postgres://flora@postgres:5432/flora?sslmode=disable
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      FLO_RPC_URL: ${FLO_RPC_URL:?Set FLO_RPC_URL reachable from the explorer container}
+      FLO_RPC_USER: ${FLO_RPC_USER:?Set FLO_RPC_USER}
+      FLO_RPC_PASS: ${FLO_RPC_PASS:?Set FLO_RPC_PASS}
+      FLO_NETWORK: ${FLO_NETWORK:-main}
+      FLO_START_HEIGHT: ${FLO_START_HEIGHT:-0}
+    ports:
+      - "127.0.0.1:${FLORA_LIVE_PORT:-8080}:8080"
+volumes:
+  chain:
