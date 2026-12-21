@@ -228,6 +228,15 @@ func (d reader) search(id string) (object, error) {
 	if hashPattern.MatchString(strings.ToLower(id)) {
 		var kind string
 		err := d.QueryRow(d, "SELECT 'tx' FROM live.txs WHERE txid=$1 UNION ALL SELECT 'block' FROM live.blocks WHERE hash=$1", strings.ToLower(id)).Scan(&kind)
+		if errors.Is(err, pgx.ErrNoRows) {
+			pool, e := d.pool()
+			if e != nil {
+				return nil, e
+			}
+			if _, ok := pool[strings.ToLower(id)]; ok {
+				return object{"path": "/mempool/" + strings.ToLower(id)}, nil
+			}
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -324,7 +333,11 @@ func (d reader) list(condition string, arg any, ascending bool) (object, error) 
 	if ascending {
 		order = " ORDER BY t.pos"
 	}
-	rows, err := d.Query(d, `SELECT t.txid,t.height,t.pos AS position,b.stamp AS time,t.size,t.total::text AS total,t.has_data AS "hasData" FROM live.txs t JOIN live.blocks b ON b.height=t.height`+where+order+" LIMIT "+strconv.Itoa(d.limit+1)+" OFFSET "+strconv.Itoa(d.offset()), args...)
+	extra := ""
+	if condition == "t.has_data" {
+		extra = ",t.body"
+	}
+	rows, err := d.Query(d, `SELECT t.txid,t.height,t.pos AS position,b.stamp AS time,t.size,t.total::text AS total,t.has_data AS "hasData"`+extra+` FROM live.txs t JOIN live.blocks b ON b.height=t.height`+where+order+" LIMIT "+strconv.Itoa(d.limit+1)+" OFFSET "+strconv.Itoa(d.offset()), args...)
 	if err != nil {
 		return nil, err
 	}
@@ -338,10 +351,11 @@ func (d reader) list(condition string, arg any, ascending bool) (object, error) 
 	}
 	if condition == "t.has_data" {
 		for _, row := range items {
-			var raw []byte
-			if err = d.QueryRow(d, "SELECT body FROM live.txs WHERE txid=$1", row["txid"]).Scan(&raw); err != nil {
-				return nil, err
+			raw, ok := row["body"].([]byte)
+			if !ok {
+				return nil, down
 			}
+			delete(row, "body")
 			var t flo.Transaction
 			if err = json.Unmarshal(raw, &t); err != nil {
 				return nil, err
@@ -354,8 +368,17 @@ func (d reader) list(condition string, arg any, ascending bool) (object, error) 
 	return p, nil
 }
 
+func (d reader) pool() (map[string]flo.Pending, error) {
+	// Avoid mixing an unverified node with records from a previous connection.
+	state := d.status()["state"]
+	if state != "current" && state != "catching-up" {
+		return nil, down
+	}
+	return d.index.node.Mempool(d)
+}
+
 func (d reader) pending(id string) (object, error) {
-	entries, err := d.index.node.Mempool(d)
+	entries, err := d.pool()
 	if err != nil {
 		return nil, down
 	}
@@ -363,10 +386,13 @@ func (d reader) pending(id string) (object, error) {
 	if id != "" {
 		item, ok := entries[id]
 		if !ok {
-			return nil, missing
+			return nil, problem{404, "This transaction is absent from the node’s mempool. It may have confirmed or been dropped."}
 		}
 		tx, err := d.index.node.GetRawTransaction(d, id)
-		if err != nil || tx.Confirmations != 0 {
+		if err != nil || tx == nil || tx.TxID != id {
+			return nil, down
+		}
+		if tx.Confirmations != 0 {
 			return nil, problem{409, "The transaction left the mempool. Check the confirmed chain."}
 		}
 		return object{"transaction": tx, "fee": item.Fee, "observed": observed, "time": item.Time}, nil

@@ -3,10 +3,11 @@ package live
 import (
 	"context"
 	"encoding/json"
-	"github.com/init0/flora/packages/flo"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/init0/flora/packages/flo"
 )
 
 func (c *chain) Mempool(ctx context.Context) (map[string]flo.Pending, error) {
@@ -82,4 +83,69 @@ func TestHTTP(t *testing.T) {
 	}
 	get("/api/v1/address/Fsender", 503)
 	get("/api/v1/tx/"+id(203), 503)
+}
+
+func (c *chain) GetRawTransaction(_ context.Context, txid string) (*flo.Transaction, error) {
+	for _, b := range c.blocks {
+		var txs []flo.Transaction
+		if err := json.Unmarshal(b.Tx, &txs); err != nil {
+			return nil, err
+		}
+		for _, t := range txs {
+			if t.TxID == txid {
+				return &t, nil
+			}
+		}
+	}
+	return nil, missing
+}
+
+func TestPartialHistory(t *testing.T) {
+	ctx := context.Background()
+	db := testDB(t)
+	c := new(chain)
+	c.add(1, 0)
+	c.add(2, 0)
+	c.add(3, 2)
+	i, err := New(ctx, db, c, "regtest", 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	syncAll(t, i)
+	api := i.Handler()
+	for path, want := range map[string]int{
+		"/api/v1/address/Fsender":   200,
+		"/api/v1/tx/" + id(203):     200,
+		"/api/v1/utxo/Fsender":      200,
+		"/api/v1/block/1":           404,
+		"/api/address/Fsender":      503,
+		"/api/v1/search/" + id(321): 200,
+	} {
+		w := httptest.NewRecorder()
+		api.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		var data object
+		if w.Code != want || json.Unmarshal(w.Body.Bytes(), &data) != nil {
+			t.Fatalf("%s: %d %s", path, w.Code, w.Body)
+		}
+		switch path {
+		case "/api/v1/address/Fsender":
+			if data["balance"] != nil || data["spent"] != "100000000" {
+				t.Fatal(data)
+			}
+		case "/api/v1/utxo/Fsender":
+			if data["complete"] != false {
+				t.Fatal(data)
+			}
+		case "/api/v1/search/" + id(321):
+			if data["path"] != "/mempool/"+id(321) {
+				t.Fatal(data)
+			}
+		}
+	}
+	if _, err := New(ctx, db, c, "regtest", 0); err == nil {
+		t.Fatal("reopened a partial database as full history")
+	}
+	if _, err := New(ctx, db, c, "main", 2); err == nil {
+		t.Fatal("reopened a different network")
+	}
 }

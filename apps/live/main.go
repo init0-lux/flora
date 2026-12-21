@@ -5,9 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/init0/flora/packages/flo"
-	"github.com/init0/flora/packages/live"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
 	"net/http"
 	"net/url"
@@ -17,6 +14,10 @@ import (
 	"strconv"
 	"syscall"
 	"time"
+
+	"github.com/init0/flora/packages/flo"
+	"github.com/init0/flora/packages/live"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func setting(k, fallback string) string {

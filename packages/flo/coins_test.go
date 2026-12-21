@@ -23,3 +23,12 @@ func TestExactRPCAmounts(t *testing.T) {
 		}
 	}
 }
+
+func TestMissingPrevoutAndValue(t *testing.T) {
+	for _, data := range []string{`{"vin":[{"txid":"abc"}]}`, `{"vout":[{"n":0,"scriptPubKey":{}}]}`, `{"vout":[{"value":0,"scriptPubKey":{}}]}`} {
+		var tx Transaction
+		if json.Unmarshal([]byte(data), &tx) == nil {
+			t.Fatalf("accepted %s", data)
+		}
+	}
+}

@@ -1,6 +1,9 @@
 package flo
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"errors"
+)
 
 // Block represents a FLO block from getblock verbose=true.
 type Block struct {
@@ -94,4 +97,41 @@ type NetworkInfo struct {
 	LocalServices   string `json:"localservices"`
 	Connections     int64  `json:"connections"`
 	NetworkActive   bool   `json:"networkactive"`
+}
+
+// A missing index must never silently point to output zero. Coinbase inputs
+// have no prevout. Use a separate wire type to avoid recursive unmarshalling.
+func (v *Vin) UnmarshalJSON(data []byte) error {
+	type wire Vin
+	var item struct {
+		wire
+		Index *int64 `json:"vout"`
+	}
+	if err := json.Unmarshal(data, &item); err != nil {
+		return err
+	}
+	if item.Index == nil && item.Coinbase == "" {
+		return errors.New("missing previous output index")
+	}
+	*v = Vin(item.wire)
+	if item.Index != nil {
+		v.Vout = *item.Index
+	}
+	return nil
+}
+
+func (v *Vout) UnmarshalJSON(data []byte) error {
+	var item struct {
+		Value  *Coins        `json:"value"`
+		N      *int64        `json:"n"`
+		Script *ScriptPubKey `json:"scriptPubKey"`
+	}
+	if err := json.Unmarshal(data, &item); err != nil {
+		return err
+	}
+	if item.Value == nil || item.N == nil || item.Script == nil {
+		return errors.New("incomplete transaction output")
+	}
+	*v = Vout{Value: *item.Value, N: *item.N, ScriptPubKey: *item.Script}
+	return nil
 }

@@ -131,17 +131,25 @@ export default function Explorer() {
   const status = useQuery({
     queryKey: ["status"],
     queryFn: ({ signal }) => read<Status>("status", signal),
-    refetchInterval: 10000,
+    refetchInterval: 15000,
     staleTime: 0,
   });
+  const stableList = !id && ["", "block", "tx", "data"].includes(kind ?? "");
   const record = useQuery({
     queryKey: ["record", path],
     enabled: !!path && path !== "network" && path !== "lookup",
     queryFn: ({ signal }) => read<Result>(path!, signal),
-    refetchInterval: 10000,
+    refetchInterval: stableList ? false : kind === "mempool" ? 10000 : 15000,
+    refetchOnWindowFocus: !stableList,
     staleTime: 0,
   });
   const s = status.data;
+  const changed =
+    stableList &&
+    s?.hash &&
+    record.data &&
+    "tip" in record.data &&
+    record.data.tip !== s.hash;
   const title =
     kind === undefined
       ? ""
@@ -237,6 +245,12 @@ export default function Explorer() {
           <p className="notice">
             Partial history from block {quantity(s.startHeight)}. Earlier inputs
             may fall outside this index. Balances are unknown.
+          </p>
+        )}
+        {changed && (
+          <p className="notice" role="status">
+            The chain tip changed.{" "}
+            <a href={location.pathname}>Show latest records</a>
           </p>
         )}
         {!view ? (

@@ -4,10 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/init0/flora/packages/flo"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"os"
 	"testing"
+
+	"github.com/init0/flora/packages/flo"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type chain struct {

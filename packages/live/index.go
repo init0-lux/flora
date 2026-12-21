@@ -7,14 +7,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/init0/flora/packages/flo"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
 	"math"
 	"regexp"
 	"sync"
 	"time"
+
+	"github.com/init0/flora/packages/flo"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 //go:embed schema.sql
@@ -49,6 +50,13 @@ func New(ctx context.Context, db *pgxpool.Pool, node Node, network string, start
 	}
 	if _, err := db.Exec(ctx, schema); err != nil {
 		return nil, err
+	}
+	var mismatch bool
+	if err := db.QueryRow(ctx, "SELECT EXISTS(SELECT FROM live.identity WHERE network<>$1 OR start_height<>$2)", network, start).Scan(&mismatch); err != nil {
+		return nil, err
+	}
+	if mismatch {
+		return nil, errors.New("database network or start height mismatch, use a new volume")
 	}
 	return &Index{db: db, node: node, network: network, start: start}, nil
 }
@@ -116,7 +124,7 @@ func (i *Index) sync(ctx context.Context) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if info.Chain != i.network || !hashPattern.MatchString(info.BestBlockHash) || info.Blocks < 0 {
+	if info == nil || info.Chain != i.network || !hashPattern.MatchString(info.BestBlockHash) || info.Blocks < 0 {
 		return false, errors.New("unexpected node network or tip")
 	}
 	genesis, err := i.node.GetBlockHash(ctx, 0)
@@ -208,7 +216,7 @@ func (i *Index) sync(ctx context.Context) (bool, error) {
 		if e != nil {
 			return false, e
 		}
-		if block.Height != h || block.Hash != id || !hashPattern.MatchString(id) || block.PreviousBlockHash != hash || (h == 0 && id != genesis) {
+		if block == nil || block.Height != h || block.Hash != id || !hashPattern.MatchString(id) || block.PreviousBlockHash != hash || (h == 0 && id != genesis) {
 			return false, fmt.Errorf("chain changed at height %d", h)
 		}
 		bytes += len(block.Tx)
@@ -243,7 +251,7 @@ func (i *Index) queue(ctx context.Context, q pgx.Tx, batch *pgx.Batch, b *flo.Bl
 	meta.Confirmations = 0
 	batch.Queue("INSERT INTO live.blocks VALUES($1,$2,$3,$4,$5,$6,$7,$8)", b.Height, b.Hash, b.PreviousBlockHash, b.Time, b.Size, b.Difficulty, len(txs), meta)
 	for pos, tx := range txs {
-		if !hashPattern.MatchString(tx.TxID) || len(tx.Vin) == 0 || len(tx.Vout) == 0 || tx.Size <= 0 || (tx.Vin[0].Coinbase != "") != (pos == 0) {
+		if (pos == 0 && len(tx.Vin) != 1) || !hashPattern.MatchString(tx.TxID) || len(tx.Vin) == 0 || len(tx.Vout) == 0 || tx.Size <= 0 || (tx.Vin[0].Coinbase != "") != (pos == 0) {
 			return errors.New("invalid transaction or position")
 		}
 		var total int64
@@ -281,7 +289,7 @@ func (i *Index) queue(ctx context.Context, q pgx.Tx, batch *pgx.Batch, b *flo.Bl
 					if e != nil {
 						return e
 					}
-					if prev.TxID != in.TxID || in.Vout >= int64(len(prev.Vout)) {
+					if prev == nil || prev.TxID != in.TxID || in.Vout >= int64(len(prev.Vout)) || prev.Vout[in.Vout].N != in.Vout {
 						return errors.New("unknown previous output")
 					}
 					out := prev.Vout[in.Vout]

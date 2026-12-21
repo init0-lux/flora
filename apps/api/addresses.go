@@ -2,6 +2,9 @@ package main
 
 import (
 	"context"
+	"errors"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/init0/flora/packages/db/repository"
@@ -26,16 +29,11 @@ func (h *handler) getAddress(c *fiber.Ctx) error {
 
 	ctx := context.Background()
 	bal, err := h.db.GetAddressBalance(ctx, address)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return c.Status(404).JSON(fiber.Map{"error": "address not indexed"})
+	}
 	if err != nil {
-		return c.JSON(AddressResponse{
-			Address:            address,
-			Balance:            "0",
-			Received:           "0",
-			Sent:               "0",
-			Txs:                0,
-			UnconfirmedBalance: "0",
-			UnconfirmedTxs:     0,
-		})
+		return c.Status(503).JSON(fiber.Map{"error": "address balance unavailable"})
 	}
 
 	return c.JSON(AddressResponse{
@@ -60,7 +58,10 @@ func (h *handler) getAddressTxs(c *fiber.Ctx) error {
 
 	ctx := context.Background()
 
-	totalCount, _ := h.db.GetAddressTxCount(ctx, address)
+	totalCount, err := h.db.GetAddressTxCount(ctx, address)
+	if err != nil {
+		return c.Status(503).JSON(fiber.Map{"error": "address history unavailable"})
+	}
 	totalPages := int(totalCount) / limit
 	if int(totalCount)%limit > 0 {
 		totalPages++
@@ -71,13 +72,14 @@ func (h *handler) getAddressTxs(c *fiber.Ctx) error {
 		Limit:   int32(limit),
 		Offset:  int32(offset),
 	})
-	if err != nil || items == nil {
-		return c.JSON(fiber.Map{
-			"page": page, "totalPages": 1, "itemsOnPage": 0, "items": []TransactionResponse{},
-		})
+	if err != nil {
+		return c.Status(503).JSON(fiber.Map{"error": "address history unavailable"})
 	}
 
-	height, _ := h.db.GetLatestBlockHeight(ctx)
+	height, err := h.db.GetLatestBlockHeight(ctx)
+	if err != nil {
+		return c.Status(503).JSON(fiber.Map{"error": "indexed height unavailable"})
+	}
 
 	txItems := make([]TransactionResponse, 0, len(items))
 	for _, item := range items {
@@ -95,6 +97,6 @@ func (h *handler) getAddressTxs(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(fiber.Map{
-			"page": page, "totalPages": totalPages, "itemsOnPage": len(txItems), "items": txItems,
-		})
+		"page": page, "totalPages": totalPages, "itemsOnPage": len(txItems), "items": txItems,
+	})
 }

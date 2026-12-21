@@ -3,9 +3,10 @@ package live
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
+
 	"github.com/init0/flora/packages/flo"
 	"github.com/jackc/pgx/v5"
-	"strconv"
 )
 
 func units(n int64) string { return strconv.FormatInt(n, 10) }
