@@ -1,6 +1,6 @@
-# Static explorer verification
+# Explorer verification
 
-The checks here cover the local static portfolio build. [Release requirements](prd/release.md) also describe later live-service work and broader manual testing.
+The first sections cover the static portfolio. [Live explorer](#live-explorer) covers the separate self-hosted build. The [release requirements](prd/release.md) describe the wider acceptance targets.
 
 ## Reproduce
 
@@ -29,7 +29,7 @@ Five cold Chromium runs per page against the local Nginx demo. The [measurement 
 - Resolved a small-screen headline overlap, missing keyboard focus after closing menus and incorrect focus on return to a funding output.
 - Fixed a server and browser date formatting difference that caused a second homepage render. Enabled text compression and adjusted mobile rows to reduce layout shifts during font loading.
 - Kept the reviewed mainnet interval small. The synthetic edition demonstrates larger collections and branching application history. Earlier context in Trace never changes the totals.
-- Before public release, review source and data permissions, test the chosen host and collect usability feedback. Independent screen-reader testing and physical Safari and Firefox checks remain open. Live ingestion, reorg recovery and real FloCard identity mapping require their own validation.
+- Before public release, review source and data permissions, test the chosen host and collect usability feedback. Independent screen-reader testing and physical Safari and Firefox checks remain open. The live build has separate checks below.
 
 ## Desktop and mobile review
 
@@ -43,15 +43,28 @@ Compared 41 page and interaction states at 1360 and 390 CSS pixels in Playwright
 | FLO Data and Trace | Toggle readable messages, open a supported history, select a branch and inspect its earlier context. Different cards and opaque payloads must never produce inferred field changes. |
 | Recovery | Check an unavailable edition, out-of-range record, empty collection and historical mempool link. Each should explain the limit and offer a useful next action. |
 
+## Live explorer
+
+The [self-hosted installation](LIVE.md) was tested with PostgreSQL 17 and an isolated FLO Core regtest node from [RanchiMall’s release](https://github.com/ranchimall/FLO-wallet-core/releases/tag/v0.15.2.1.1-beta). The final test chain contained 128 blocks including genesis and 130 transactions. All transfers used disposable test funds.
+
+| Check | Local result |
+| --- | --- |
+| Initial index and restart | The two-service Compose project started from a fresh volume, matched the node hash at height 126 and resumed after recreating the explorer. |
+| Accounting | A message transfer spent index zero. The recipient gained 32,109 base units and the fee was 4,320. A second transaction appeared in the mempool and confirmed at height 127. |
+| Backup and fork | Restored a PostgreSQL custom dump into a second database, ran a separate explorer against it and compared both tips. Invalidating the last block removed the second credit and returned its transaction to the mempool. Header height stayed ahead, so readiness correctly stayed false. Reconsidering the block restored the credit exactly once on both installations. |
+| Dependency failures | Disconnected RPC until the worker reported unavailable. Readiness and unversioned reads returned 503. Committed versioned history stayed readable. With PostgreSQL stopped, health returned 200 and both readiness and address history returned 503. Recovery resumed without resetting state. |
+| Browser | [Chromium smoke check](../apps/frontend/scripts/check-live.ts) passed at 360 and 1280 pixels against the packaged service, including search, cold input and output anchors, paging, address tabs, unspent outputs, messages, network, a missing record and a pending transaction. |
+| Automated regression | [Database checks](../packages/live/index_test.go) cover same-height, shorter and multi-block forks, restart and atomic rollback on bad blocks. [Read checks](../packages/live/http_test.go) exercise pinned pages, clipped coverage, missing data, storage failure and the limited adapter. [CI configuration](../.github/workflows/live.yml) supplies PostgreSQL for these tests. |
+
+A regtest restore checks mechanics. It cannot establish mainnet storage, catch-up time, public throughput or partner acceptance. The original JetStream services use a different schema and have their own failure modes.
+
 ## Read-only integration assessment
 
-A partner can evaluate pinned links to included examples. A live rollout needs separate evidence. The following assessment uses RanchiMall’s public client as an example, without assuming a private integration agreement.
+For a RanchiMall evaluation, start with one link from staging to a known transaction and keep the existing service as a fallback.
 
-| Decision | Evidence needed before routing traffic |
+| Decision | Evidence still needed |
 | --- | --- |
-| Open a real transaction from a partner app | Serve arbitrary in-scope transaction IDs and preserve input or output anchors on cold visits. Verify the same block hash and index on the partner’s reference service. The [bundled interval](../apps/frontend/snapshot/README.md) only covers 31 mainnet blocks. |
-| Use Flora for application reads | Test [address pagination](https://github.com/ranchimall/standard-operations/blob/master/floBlockchainAPI.js#L771-L805) and [FLO message extraction](https://github.com/ranchimall/standard-operations/blob/master/floBlockchainAPI.js#L891-L911) against captured, approved fixtures. The [Go routes](../apps/api/main.go) differ. The [RPC model](../packages/flo/types.go) and [transaction response](../apps/api/transactions.go) omit `floData`. Input and output address shapes also differ. |
-| Trust balances and history | A database error can produce a zero balance in the [address handler](../apps/api/addresses.go). Separate failure from zero and prove backfill, restart, fork recovery and lag detection against a known chain. Follow the [live release checks](prd/release.md). |
+| Open real records | Compare block hash, ID, output index and cold links against the partner’s reference service on the same mainnet tip. |
+| Use application reads | Replay approved samples through [address pagination](https://github.com/ranchimall/standard-operations/blob/master/floBlockchainAPI.js#L771-L805) and [message extraction](https://github.com/ranchimall/standard-operations/blob/master/floBlockchainAPI.js#L891-L911). Check the [adapter limits](API.md#compatibility-boundary) including confirmed-only history. |
+| Rely on balances | Complete a mainnet backfill, compare active and fully spent addresses, and measure lag, restore time and request latency under representative load. |
 | Use real FloCard history | Agree on identity, revision and privacy rules with the application owner. Test controlled examples with two cards, a missing reference and competing successors. Keep verification and revocation decisions with the issuer. |
-
-Start with a read-only link from one staging workflow to a known transaction. Compare the history with the existing service and keep the original link available as a fallback. Leave broadcasts and application-specific token or credential logic with their existing services.

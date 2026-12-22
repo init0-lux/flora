@@ -1,6 +1,8 @@
 # Flora frontend
 
-Next.js App Router exports a static explorer with a shared, typed snapshot index. Inter, Source Serif 4 and JetBrains Mono are served locally. All explorer reads work without a runtime API.
+Next.js App Router exports a static explorer with a shared, typed snapshot index. Inter, Source Serif 4 and JetBrains Mono are served locally. All snapshot reads work without a runtime API.
+
+For the [live installation](../../docs/LIVE.md), `pnpm build:live` exports a separate entry point under `live/out/`. The Go service owns record routes and same-origin API requests. The live build shares fonts, theme and botanical components. Publish only the original `out/` directory to a static host.
 
 ## Development
 

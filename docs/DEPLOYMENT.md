@@ -38,9 +38,9 @@ Keep the leading slash and omit the trailing slash in `NEXT_PUBLIC_BASE_PATH`. S
 3. Promote the staged directory atomically. Revalidate the root pointer and HTML on each visit. Fingerprinted assets can be cached immutably. The demo configuration in [nginx.demo.conf](../apps/frontend/nginx.demo.conf) illustrates these headers.
 4. Preserve older pinned edition paths and all the assets they reference when promoting a new edition. Restore the previous root pointer and its complete export for rollback. Give a withdrawn edition's URLs a neutral error page and purge any copies under the host's control.
 
-## Legacy live services
+## Live installations
 
-The root `docker-compose.yml` defines the separate live-service stack. The static explorer build reads bundled data and runs with its own demo Compose file. The legacy API and indexer remain development surfaces. The [release specification](prd/release.md) lists the infrastructure, data coverage, and parity checks for a live deployment.
+Follow the [live operator guide](LIVE.md) to run the dedicated Go explorer with PostgreSQL. The root `docker-compose.yml` is the legacy development stack. Each installation has its own build and data source.
 
 ## Validate the hosted copy
 

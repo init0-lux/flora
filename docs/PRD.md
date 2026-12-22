@@ -2,7 +2,7 @@
 
 **Product brief · [Implementation and verification](VERIFICATION.md)**
 
-Flora is a read-only FLO explorer. The portfolio site runs from a frozen dataset on a static host. Developers can run the same site locally. A future live mode will connect the interface to a self-hosted backend.
+Flora is a read-only FLO explorer. The portfolio site runs from a frozen dataset on a static host. Developers can run the same site locally. A separate live build reads the self-hosted index.
 
 ## Product and scope
 
@@ -33,7 +33,7 @@ Release sequencing, URLs and test targets are proposed. Unmarked requirements ap
 
 The [static frontend](../apps/frontend/README.md) renders these routes from two independently labelled editions. [Mainnet](../apps/frontend/snapshot/README.md) is a short reviewed capture with one linked spend. The [garden fixture](../apps/frontend/src/lib/garden.ts) covers pagination, known opening balances, a zero balance and both Trace journeys. The cutoff is the historical reference for confirmations. Relative times use the end of the observed window.
 
-The [Go pipeline](../apps/chain-indexer/main.go) includes [projections](../packages/writer/writer.go) and an [HTTP API](../apps/api/main.go). The [RPC model](../packages/flo/types.go) and [transaction response](../apps/api/transactions.go) still need FLO message parity. The static site consumes no live endpoints.
+The [live explorer](LIVE.md) connects the [web interface](../apps/frontend/live/app) to an ordered Go indexer and PostgreSQL. The [API](API.md) includes FLO messages, address history, outpoints and node mempool reads. The static site consumes no live endpoints. The [verification record](VERIFICATION.md#live-explorer) distinguishes local evidence from outstanding L1 gates.
 
 ## Publication decisions
 

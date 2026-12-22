@@ -2,7 +2,9 @@
 
 Flora is a read-only explorer for the FLO blockchain. Start with a block height, transaction ID or address. From there you can follow a payment down to the output index, read the transaction’s FLO data, or export the rows behind a search.
 
-[Run the demo](#run-the-demo) · [Deploy static files](docs/DEPLOYMENT.md) · [Backend](#backend) · [Verification](docs/VERIFICATION.md)
+[Run the demo](#run-the-demo) · [Deploy static files](docs/DEPLOYMENT.md) · [Self-host live](#self-host-live) · [Verification](docs/VERIFICATION.md)
+
+The public build serves a fixed, reviewed set of records. To look up a transaction from your own application, run the live build against a FLO Core node you control.
 
 ![Flora showing the mainnet capture, search and recent transactions](docs/images/overview.png)
 
@@ -45,11 +47,27 @@ Confirmations and spend status are relative to the last included block. Amounts 
 
 The [source notes](apps/frontend/snapshot/README.md) explain what was collected and withheld. The [build](apps/frontend/scripts/publish.ts) validates the input before Next.js exports the site. The [export check](apps/frontend/scripts/check-export.ts) walks record links and assets. For static hosting, publish the contents of `apps/frontend/out/` and preserve the nested paths and custom 404 page.
 
-## Backend
+## Self-host live
 
-The Go services are a development pipeline. The [scanner](packages/indexer/scanner.go) polls a separately managed FLO Core node over JSON-RPC. [JetStream](packages/eventbus) carries block and mempool events to the [writer](packages/writer/writer.go). The writer updates [PostgreSQL](sql/migrations), which serves the [HTTP API](apps/api/main.go).
+Bring an archival FLO Core node with RPC and `txindex=1`. Flora runs as one Go process alongside PostgreSQL 17. The process serves the browser and API on the same port and indexes blocks in order.
 
-The root Compose stack still serves the static frontend. Starting it against an empty database skips historical blocks because the scanner initializes at the node tip. A healthy HTTP process alone tells you nothing about whether the address history is complete. See the [integration assessment](docs/VERIFICATION.md#read-only-integration-assessment) for the outstanding checks.
+Copy the [settings](deployments/live.env.example) once. Fill in the private RPC endpoint, node credentials and a separate database password. The endpoint must be reachable from Docker. See the [operator guide](docs/LIVE.md) if your node listens on loopback.
+
+```sh
+cp deployments/live.env.example .env.live
+chmod 600 .env.live
+# Edit .env.live before starting Compose.
+docker compose --env-file .env.live -f docker-compose.live.yml up -d --build
+curl -fsS http://127.0.0.1:8080/api/v1/status
+```
+
+Open [Network](http://127.0.0.1:8080/network). On a new volume the index starts at genesis. Compare the indexed height and hash with Core before relying on the result. A restart resumes at the last committed block. A fork removes the displaced transactions and spends before replay.
+
+For integration, start with a known transaction. Open `/tx/{txid}#output-0`, follow its spending input and compare both with your existing service. The [API guide](docs/API.md) covers exact units, pagination and the limited compatibility routes.
+
+**Live messages are unreviewed.** The interface and API expose the node’s FLO data. Keep access private until you have reviewed what you intend to serve. FloCard Trace uses synthetic records in the static edition. The live explorer follows payment inputs and outputs without inferring application identities.
+
+Use [the live Compose file](docker-compose.live.yml) for this installation. The [original stack](docker-compose.yml) keeps the older JetStream scanner, writer and Fiber API for development. The two pipelines use different schemas.
 
 ## Development
 

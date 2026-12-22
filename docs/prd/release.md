@@ -22,6 +22,8 @@ Return a stable error category and safe explanation. In live HTTP, distinguish m
 
 ### Existing HTTP surface and gaps
 
+This table describes the legacy pipeline and the target requirements. The [self-hosted build](../LIVE.md) uses [direct PostgreSQL projection](../../packages/live/index.go) in place of the event stream. See its [supported reads](../API.md) and [verification](../VERIFICATION.md#live-explorer).
+
 The 14 versioned reads and two operational routes are registered in [API main](../../apps/api/main.go). The table gives each path relative to `/api/v1`. Target behavior may require new fields, queries or a versioned successor. Preserve existing consumers or publish migration guidance.
 
 | Path | Baseline and required work |
@@ -32,7 +34,7 @@ The 14 versioned reads and two operational routes are registered in [API main](.
 | `/blocks` | Current page, limit and total pages. Add exact filtered count, supported sort, range and message summaries |
 | `/tx/:txid` | [Transaction](../../apps/api/transactions.go) needs actual version, locktime, message, resolved prevouts, position and spend references. Preserve output index zero and propagate failed child reads |
 | `/block/:hash/txs` | Returns a single page without full inputs and outputs. Implement source ordering, real pagination and per-row computed fields |
-| `/address/:address` | [Address](../../apps/api/addresses.go) returns zeroes on errors. Distinguish no activity from failed projection and partial coverage |
+| `/address/:address` | [Address](../../apps/api/addresses.go) now separates storage errors from missing addresses. Distinguish no activity from failed projection and partial coverage |
 | `/address/:address/txs` | Provide distinct total, stable order, attributable amounts and direction. Fix client mapping of itemsOnPage to totalCount |
 | `/utxo/:address` | [UTXOs](../../apps/api/utxos.go) currently an array. Add bounded paging or a compatible paged successor plus coverage |
 | `/mempool` | [Mempool](../../apps/api/mempool.go) currently one page. Add observation time, paging and explicit fee availability |
