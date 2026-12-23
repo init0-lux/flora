@@ -4,9 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: static-explorer-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -43,9 +48,47 @@ jobs:
       - run: pnpm lint && pnpm typecheck && pnpm test
       - run: pnpm build
       - run: pnpm e2e
+      # The custom domain serves the root export. /flora is a regression check.
+      - uses: actions/upload-pages-artifact@v5
+        if: matrix.site == 'root' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: ${{ github.workspace }}/apps/frontend/out
+          include-hidden-files: true
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-failures-${{ matrix.site }}
           path: apps/frontend/test-results
           if-no-files-found: ignore
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Check the published explorer
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          # A branch deployment of the README also returns HTTP 200.
+          for attempt in 1 2 3 4 5 6; do
+            echo "Checking Pages deployment ($attempt/6)"
+            if curl -fsSL --max-time 15 "${SITE%/}/?deploy=$GITHUB_SHA" -o home.html &&
+              grep -q 'src="/_next/static/' home.html &&
+              curl -fsSL --max-time 15 "${SITE%/}/s/mainnet-v1/block/8632197/" -o block.html &&
+              grep -q '<h1>Block 8,632,197</h1>' block.html; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Could not verify the explorer homepage and a direct block link."
+          exit 1
