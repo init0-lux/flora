@@ -1,6 +1,6 @@
 # Run a live FLO explorer
 
-Use this installation when an address or transaction can fall outside the portfolio capture. For the public portfolio, use the [static export](DEPLOYMENT.md). Each build works independently.
+Run Flora against your own node to look up records outside the [public snapshot](DEPLOYMENT.md). The [regtest rehearsal](VERIFICATION.md#live-explorer) covers indexing, fork recovery and restore. Measure storage, sync time and request latency on your own chain before routing traffic.
 
 ```text
 browser ─── same origin ──► Flora (Go) ──► PostgreSQL 17
@@ -45,7 +45,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/status
 curl -i http://127.0.0.1:8080/ready
 ```
 
-Open [Network](http://127.0.0.1:8080/network). The first start creates the [schema](../packages/live/schema.sql) and indexes in ascending block order. Check that `height` increases, then compare `hash` with your node at that height. The explorer serves committed history during catch-up. Use `/ready` for traffic routing.
+Compose can return before the HTTP listener starts. If the first request gets a connection error, check the [service logs](#if-sync-stalls) and retry. Open [Network](http://127.0.0.1:8080/network). The first start creates the [schema](../packages/live/schema.sql) and indexes in ascending block order. Check that `height` increases, then compare `hash` with your node at that height. The explorer serves committed history during catch-up. Use `/ready` for traffic routing.
 
 | Probe | How to interpret it |
 | --- | --- |
@@ -75,23 +75,28 @@ A different network, genesis or start height requires a fresh database. Use a se
 
 ## Backup, restore and upgrade
 
-Take a logical backup before changing versions. Keep the backup and settings private. The dump includes unreviewed messages and address activity.
+Take a logical backup before changing versions. Keep it outside the checkout. The dump includes unreviewed messages and address activity. Run the backup and restore examples in the same shell so `$backup` refers to the same file.
 
 ```sh
 umask 077
+backup=$(mktemp "$HOME/flora.XXXXXXXX")
 docker compose --env-file .env.live -f docker-compose.live.yml exec -T postgres \
-  pg_dump -U flora -d flora -Fc > flora.dump
+  pg_dump -U flora -d flora -Fc > "$backup" &&
+  printf 'Backup file %s\n' "$backup"
 ```
 
 Restore into an **empty, separate project**. Choose an unused project name and host port. Use the original network and starting height. Start only the database until the restore has finished.
 
 ```sh
-export FLORA_LIVE_PORT=8081
-docker compose -p flora-restore --env-file .env.live -f docker-compose.live.yml up -d --wait postgres
-docker compose -p flora-restore --env-file .env.live -f docker-compose.live.yml exec -T postgres \
-  pg_restore -U flora -d flora --exit-on-error --no-owner < flora.dump
-docker compose -p flora-restore --env-file .env.live -f docker-compose.live.yml up -d --build
-curl -i http://127.0.0.1:8081/ready
+(
+  set -e
+  export FLORA_LIVE_PORT=8081
+  docker compose -p flora-restore --env-file .env.live -f docker-compose.live.yml up -d --wait postgres
+  docker compose -p flora-restore --env-file .env.live -f docker-compose.live.yml exec -T postgres \
+    pg_restore -U flora -d flora --exit-on-error --no-owner < "$backup"
+  docker compose -p flora-restore --env-file .env.live -f docker-compose.live.yml up -d --build
+  curl -i http://127.0.0.1:8081/ready
+)
 ```
 
 Compare a saved transaction, its output index and the receiving address on both installations. Check the same block hash before comparing confirmations. Switch the reverse proxy only after the restored copy catches up. For rollback, point the proxy back at the original project. Keep the old checkout, settings and volume together until the new build passes the same checks.
@@ -106,10 +111,15 @@ See the [read contract](API.md) for units, paths, paging and integration limits.
 
 ## Native process
 
-Use Go 1.25, PostgreSQL 17, Node.js 22 or 24 and pnpm 10.28. Supply the four FLO settings through the process environment and set `DATABASE_URL` to a dedicated database whose role can create the `live` schema. The native process reads environment variables directly. Keep the database URL and RPC credentials out of frontend builds.
+Use Go 1.25, PostgreSQL 17, Node.js 22 or 24 and pnpm 10.28.0. Build the UI from the repository root before loading any credentials.
 
 ```sh
 (cd apps/frontend && pnpm install --frozen-lockfile && pnpm build:live)
+```
+
+The [Go process](../apps/live/main.go) reads exported environment variables directly. It does not load `.env.live`. Set `FLO_RPC_URL`, `FLO_RPC_USER`, `FLO_RPC_PASS` and `DATABASE_URL`. The database role must be able to create the `live` schema. Override `FLO_NETWORK` and `FLO_START_HEIGHT` if needed. Then start the service.
+
+```sh
 FLORA_WEB="$PWD/apps/frontend/live/out" go run ./apps/live
 ```
 
@@ -117,12 +127,13 @@ The default listener is [127.0.0.1:3099](http://127.0.0.1:3099). Override it wit
 
 ## Test locally
 
-Use an empty, disposable database for the PostgreSQL tests. They refuse an existing `live` schema and drop the test schema on exit. Set `FLORA_TEST_DATABASE_URL` before running them. For the RPC checks, export the three RPC settings in the shell. The browser check needs an indexed, confirmed non-coinbase transaction with a message, an attributable output and a resolvable first input.
+Use an empty, disposable database for the PostgreSQL tests. They refuse an existing `live` schema and drop the test schema on exit. Set `FLORA_TEST_DATABASE_URL` before running them. For the RPC checks, export the three RPC settings in the shell. The browser check requires a 200 response from `/ready` and an indexed, confirmed non-coinbase transaction with a message, an attributable output and a resolvable first input.
 
 ```sh
 go test -race -count=1 ./packages/live ./packages/flo
 go test -tags integration -count=1 ./packages/flo
 cd apps/frontend
+pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 FLORA_TEST_ORIGIN=http://127.0.0.1:8080 FLORA_TEST_TX='replace-with-txid' pnpm exec tsx scripts/check-live.ts
 ```

@@ -8,7 +8,11 @@ The [Static explorer workflow](../.github/workflows/explorer.yml) builds and tes
 
 To redeploy, open **Actions → Static explorer → Run workflow** and select `main`. The final step checks the public homepage for Next.js assets and opens [block 8,632,197](https://flora.init0.eu.org/s/mainnet-v1/block/8632197/) directly. A failed check after deployment leaves the new site in place. To roll back, revert the offending change on `main` and let the workflow rebuild it.
 
-For a fork, set the custom domain in Pages settings. A project site served under a path such as `/flora/` needs the matching base path in the uploaded build and the published URL checks.
+For a fork, remove or replace the repository’s `CNAME` and configure your own domain in Pages settings. If the site lives under a project path such as `/flora/`, match all three places in [the workflow](../.github/workflows/explorer.yml).
+
+1. Set the subpath matrix entry to the actual project path, without a trailing slash.
+2. Change the artifact upload condition from `matrix.site == 'root'` to `matrix.site == 'subpath'`. Upload only one artifact.
+3. Match the prefixed asset path, for example `src="/flora/_next/static/`, in the homepage check. The direct block check already uses the deployment URL, including its project path.
 
 ## Run the demo locally
 
@@ -61,7 +65,9 @@ FLORA_TEST_ORIGIN=http://127.0.0.1:8080 pnpm e2e
 pnpm measure
 ```
 
-Use a dedicated browser profile for tests. The suite creates disposable local preferences and downloads a CSV. The mobile check throttles each new Chromium context and reports five samples per route. Enable gzip or Brotli for HTML, scripts, styles and JSON on your host.
+Use the same revision as the published build. For `pnpm e2e`, set `FLORA_TEST_ORIGIN` to the origin without a trailing slash. Set `NEXT_PUBLIC_BASE_PATH` separately for a subpath. Playwright creates disposable browser contexts and downloads a CSV.
+
+For `pnpm measure`, include any subpath in `FLORA_TEST_ORIGIN` itself. The mobile check throttles each new Chromium context and reports five samples per route. Enable gzip or Brotli for HTML, scripts, styles and JSON on your host.
 
 For a subpath preview with the included server, use matching prefixes for every command.
 
@@ -74,4 +80,4 @@ pnpm start
 
 The preview is at [the mounted path](http://127.0.0.1:8080/flora/). Keep the exported `.nojekyll` file on GitHub Pages so underscore-prefixed framework assets survive publication. Root and subpath builds produce different asset URLs. Build separately for each destination.
 
-A public release also needs a decision about source licensing and redistribution rights. Review the [import policy](../apps/frontend/snapshot/README.md) and check generated notices in `out/third-party-notices.txt`. The site never requires private intake files at runtime.
+Source licensing and historical data redistribution remain separate decisions. Review the [import policy](../apps/frontend/snapshot/README.md) and check generated notices in `out/third-party-notices.txt`. The site never requires private intake files at runtime.

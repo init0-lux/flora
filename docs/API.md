@@ -1,13 +1,14 @@
 # Flora live read API
 
-Start with [a running explorer](LIVE.md). Use the same origin as the browser. All routes below accept GET and return JSON. The explorer never proxies arbitrary Core methods.
+Start with [a running live explorer](LIVE.md). The public snapshot has no API. Use the same origin as the browser. All routes below accept GET and return JSON.
 
 ```sh
 base=http://127.0.0.1:8080
 curl -fsS "$base/api/v1/status"
 curl -fsS "$base/api/v1/blocks?limit=5"
-curl -fsS "$base/api/v1/block/0"
 ```
+
+If status reports `height: -1`, wait for the first committed block. Until then the block list returns 503. After indexing starts, copy a hash from `items` into `/api/v1/block/{hash}`. Check `startHeight` before requesting an older block. A partial index can be current and still lack earlier history.
 
 For a transaction, open `/tx/{txid}#output-0` in a browser or fetch `/api/v1/tx/{txid}` as JSON. A spend points to exactly one pair of transaction ID and output index. To go forward, follow `vout[n].spentBy` to `/tx/{txid}#input-{input}`. To go back, read `vin[input].txid` and `vin[input].vout`. Both indexes start at zero.
 

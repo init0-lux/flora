@@ -13,10 +13,12 @@ Blockbook supplies amounts and address attribution when available for the 16 inp
 Keep private intake files outside the repository. Fetch one complete Blockbook v2 JSON document per height via the source endpoint and save each as `<height>.json` in the intake directory. Use a source that serves the pinned branch and all transactions per block in one response.
 
 ```sh
-python3 apps/frontend/snapshot/import-mainnet.py /path/to/private-intake
+python3 apps/frontend/snapshot/import-mainnet.py /path/to/private-intake \
+  --output /path/to/private-intake/candidate.json
+cmp /path/to/private-intake/candidate.json apps/frontend/snapshot/mainnet.json
 ```
 
-The importer validates coverage, parent hashes, transaction membership, outpoint accounting and the reviewed examples. It writes the reduced source file used by the static build. The packaged edition can build from the reviewed file without network access.
+The importer validates coverage, parent hashes, transaction membership, outpoint accounting and the reviewed examples. The command compares the reduced file with the committed edition. If it differs, inspect the source and review manifest before proceeding. Omitting `--output` overwrites the committed source. The packaged edition can build from the reviewed file without network access.
 
 ## Review boundary
 

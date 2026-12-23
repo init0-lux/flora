@@ -1,6 +1,6 @@
 # Explorer verification
 
-The first sections cover the static portfolio. [Live explorer](#live-explorer) covers the separate self-hosted build. The [release requirements](prd/release.md) describe the wider acceptance targets.
+The first sections cover the [public snapshot](https://flora.init0.eu.org/). [Live explorer](#live-explorer) covers the separate self-hosted build. The [release requirements](prd/release.md) describe the wider acceptance targets.
 
 ## Reproduce
 
@@ -10,7 +10,7 @@ Use the [frontend commands](../apps/frontend/README.md#verify-and-preview) for l
 | --- | --- |
 | Data | [Unit checks](../apps/frontend/tests) cover ordered membership, exact outpoints and balances, incomplete records, ambiguous search, Trace branches, text handling and the approved source. Stress fixtures exercise 1,000 transactions, 250 outputs and encoding 10,000 CSV rows. |
 | Export | [The verifier](../apps/frontend/scripts/check-export.ts) checks 318 pinned destinations plus root and 404. The clean-archive Docker rehearsal also fetched all 318 route entries over HTTP. Both manifest inventories matched file sizes and SHA-256 digests. |
-| Browser | [Playwright journeys](../apps/frontend/e2e) exercise search, navigation, charts, filters, CSV, QR, local storage, original messages and Trace. A network guard covers a separate tour and a full minute of idle observation. |
+| Browser | [Playwright journeys](../apps/frontend/e2e) exercise search, navigation, charts, filters, CSV, QR, local storage, original messages and Trace. The Trace regression holds the account request open while clicking Compare on the outgoing card. A network guard covers a separate tour and a full minute of idle observation. |
 | Layout | Reflow checks use widths of 320, 390, 768, 1024 and 1440 CSS pixels. Automated axe checks flag serious and critical issues on selected phone and desktop pages. |
 | Hosting | The production build was exercised at the origin root and mounted at `/flora/`. The one-service Docker demo started from a Git archive without a FLO node or database. |
 
@@ -29,7 +29,7 @@ Five cold Chromium runs per page against the local Nginx demo. The [measurement 
 - Resolved a small-screen headline overlap, missing keyboard focus after closing menus and incorrect focus on return to a funding output.
 - Fixed a server and browser date formatting difference that caused a second homepage render. Enabled text compression and adjusted mobile rows to reduce layout shifts during font loading.
 - Kept the reviewed mainnet interval small. The synthetic edition demonstrates larger collections and branching application history. Earlier context in Trace never changes the totals.
-- Before public release, review source and data permissions, test the chosen host and collect usability feedback. Independent screen-reader testing and physical Safari and Firefox checks remain open. The live build has separate checks below.
+- The GitHub Pages workflow checks the homepage and a direct block link after deployment. Source licensing, data permissions and a usability study remain open. Independent screen-reader testing and physical Safari and Firefox checks remain open. The live build has separate checks below.
 
 ## Desktop and mobile review
 

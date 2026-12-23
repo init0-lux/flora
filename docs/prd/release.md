@@ -2,6 +2,8 @@
 
 [Product requirements](../PRD.md) · [Frontend](frontend.md) · [Snapshot](snapshot.md)
 
+These are design and acceptance targets. The current builds have separate entry points. See the [static export](../DEPLOYMENT.md), [live operator guide](../LIVE.md) and [completed checks](../VERIFICATION.md) for shipped behavior.
+
 ## Provider contract
 
 Pages consume one typed, read-only provider. A build selects `snapshot` or `live`. Invalid or missing production configuration fails the build with an actionable message. The local demo selects snapshot explicitly. There is no automatic fallback between modes. Only public configuration enters the browser bundle.
@@ -58,21 +60,22 @@ Provide capability-gated reads for message lists, series, address history, datas
 
 ## Live readiness
 
+The supported installation uses [one Go process](../../apps/live/main.go) with [PostgreSQL](../../packages/live/schema.sql). The stream and writer in the [original development stack](../../docker-compose.yml) have a separate schema. They are outside this release.
+
 | Component | Evidence needed before a production claim |
 | --- | --- |
-| [Scanner](../../packages/indexer/scanner.go) and [fork handling](../../packages/indexer/reorg.go) | Backfill from chosen start, restore durable height and hash, handle same-height replacement, shorter branch and multiblock fork against stored history. Never skip first replacement. Reject transaction decode failures |
-| [Event stream](../../packages/eventbus/nats.go) | Process canonical changes in order, retry publish failures, tolerate duplicate delivery and recover after retention expires. Exercise large FLO messages against actual stream and server limits. Reassemble oversized blocks atomically or use a reliable reference |
-| [Writer](../../packages/writer/writer.go) and [schema](../../sql/migrations/00002_serving_schema.sql) | Persist source position, version, locktime, message, exact value and input ordering. Resolve previous outputs, debit spends, deduplicate address participation and apply or reverse every derived row and checkpoint atomically |
-| Mempool | Reconcile restart, failure to publish, disappearance and confirmed inclusion. Never treat missing fee as zero. Show the observation's age |
-| Read API | Contract tests against indexed fixtures. No false successful empties. Bounded queries and exports. Stable pages under concurrent catch-up. Compare response counts to SQL |
-| Cache and observability | Redis remains optional until justified. If enabled, invalidate affected state on reorg. Verify structured logs, request latency, lag, processing errors, throughput and restore time |
-| [Gateway](../../deployments/docker/nginx.conf) and [containers](../../docker-compose.yml) | Test actual network paths between services, browser origin, parameterized search limits, health checks, private service ports, TLS termination, migrations and clean startup. Align [frontend image](../../apps/frontend/Dockerfile.demo) with [build output](../../apps/frontend/next.config.ts) |
+| [Indexer](../../packages/live/index.go) | Resume from a committed height and hash. Handle same-height replacements, shorter chains and multi-block forks. Reject invalid blocks without advancing the checkpoint. |
+| Accounting | Compare balances, spends, messages, fees and output indexes against a clean replay. Verify partial history and rollback of a spend. |
+| Mempool | Reconcile disappearance, restart and confirmation. Preserve unknown fees and show the observation time. |
+| [Read API](../API.md) | Check responses against indexed fixtures. Bound queries and verify tip changes between pages. Distinguish storage failures from empty results. |
+| [Deployment](../../docker-compose.live.yml) | Check a fresh installation, private service ports, same-origin browser requests, readiness, backups and restore. Test TLS termination and limits at the deployment proxy. |
+| Operations | Measure initial sync, disk use, processing lag, request latency, throughput and recovery time on the target chain. |
 
 ### Open-source delivery
 
-- **S1 demo.** Target one documented command such as `docker compose --profile demo up --build` from a clean clone with Docker installed. Only a static server and bundled demo data should run. The existing Compose file needs isolation before this command can be advertised. Include an alternative frontend-only build, output directory and generic static serving instructions.
+- **S1 demo.** Run `docker compose -f docker-compose.demo.yml up --build` from a clean clone. Verify that only the static server starts. Check the [frontend-only build](../../apps/frontend/README.md#verify-and-preview) separately.
 - **S1 publishing.** Document dataset creation, review, validation, base path, custom 404, release pointer, headers, rollback and browser smoke tests. Include screenshots for desktop and mobile, architecture diagram, support matrix, contribution guide and data provenance.
-- **L1 installation.** Provide example environment settings without secrets, compatible node prerequisites and required RPC access. Validate required settings up front. A documented startup sequence must create or migrate the database, connect the event stream, start the indexer and writer, serve the website and report readiness. Keep optional observability isolated.
+- **L1 installation.** Provide example environment settings without secrets, compatible node prerequisites and required RPC access. Validate required settings up front. A documented startup sequence must initialise the schema, start the indexer, serve the website and report readiness. Keep optional observability isolated.
 - **L1 operation.** Document disk and memory measured on a named dataset, expected initial backfill, backup and restore, safe upgrades, rollback, reindexing, node changes, monitoring and diagnosis of stalled sync. Changes that remove persistent volumes must be explicit. Record actual test hardware, loads and results before giving sizing guidance.
 - **Source release.** Choose a licence, include third-party notices and distinguish code from data permissions. No public demo should depend on private services, credentials or distribution of a node binary.
 
@@ -112,8 +115,8 @@ Run core journeys against both providers using the same fixture wherever capabil
 | A14 | With a release open, publish a second one, revisit a saved link, retire a test release and roll back | No mixed assets or silent redirection. Retained links resolve, retired ones explain removal |
 | A15 | Navigate by keyboard on phone-width view. Test slash in text input, IME, Escape, long hashes and nested actions | No stolen keystrokes, focus loss, clipped controls or accidental row navigation |
 | A16 | Load home and all example paths with network allowlisted to static assets. Inspect developer examples and idle for 60 seconds | All paths work. No live request, wall-clock update, fake network health or mock API success |
-| A17 | L1 only. Stop RPC, stop database, lag writer, advance node slowly and simulate a branch change | Stale, unavailable, catching up and reorganisation states follow actual evidence. No invented balance or false health |
-| A18 | L1 only. Replay duplicates, interrupt import, restart after retention, replace same-height tip and roll back a spend | Rebuilt state matches clean replay including history, unspent outputs, spent links, fees and messages |
+| A17 | L1 only. Stop RPC, stop database, delay indexing, advance node slowly and simulate a branch change | Stale, unavailable, catching up and reorganisation states follow actual evidence. No invented balance or false health |
+| A18 | L1 only. Replay a committed block, interrupt import, restart from the checkpoint, replace same-height tip and roll back a spend | Rebuilt state matches clean replay including history, unspent outputs, spent links, fees and messages |
 | A19 | L1 only. Observe pending → confirmed, pending → disappeared, and a throttled lookup | Correct labels. No invented rejection. Retry waits. Confirmed and pending lists reconcile |
 | A20 | Start documented demo on a clean machine, then test live installation on an isolated stack | Demo needs no node or database. Live installation applies migrations, reports progress, successfully restores and serves the same fixture |
 | A21 | Open the [Trace fixture](snapshot.md#trace-fixture) by account, filter to one card and open R2 | Both cards appear in account history. R2 shows both successors, no unrelated card or funding input. Back restores filters |
