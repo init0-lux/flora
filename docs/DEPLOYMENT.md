@@ -1,5 +1,15 @@
 # Deploy Flora's static explorer
 
+## GitHub Pages
+
+[flora.init0.eu.org](https://flora.init0.eu.org/) serves the snapshot at the domain root. In **Settings → Pages**, keep **Source** set to **GitHub Actions**. Publishing the repository root from a branch can show the README instead of the explorer.
+
+The [Static explorer workflow](../.github/workflows/explorer.yml) builds and tests both the root and `/flora` versions. On a push to `main`, it uploads the tested root build from `apps/frontend/out/`. The `deploy` job waits for both checks before publishing to the `github-pages` environment. Pull requests run the checks without publishing. The live service and its credentials stay out of the artifact.
+
+To redeploy, open **Actions → Static explorer → Run workflow** and select `main`. The final step checks the public homepage for Next.js assets and opens [block 8,632,197](https://flora.init0.eu.org/s/mainnet-v1/block/8632197/) directly. A failed check after deployment leaves the new site in place. To roll back, revert the offending change on `main` and let the workflow rebuild it.
+
+For a fork, set the custom domain in Pages settings. A project site served under a path such as `/flora/` needs the matching base path in the uploaded build and the published URL checks.
+
 ## Run the demo locally
 
 From the repo root, run the static explorer with Docker Compose.

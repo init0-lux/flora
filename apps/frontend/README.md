@@ -29,6 +29,8 @@ pnpm start
 
 The production preview listens on [localhost:8080](http://127.0.0.1:8080). Set `PORT` to change it. The test runner starts its own static server unless `FLORA_TEST_ORIGIN` points at a running site. On Linux, Playwright may also require its system dependencies.
 
+CI uses the [Playwright image](https://playwright.dev/docs/docker) with Chromium preinstalled. When updating `@playwright/test`, match the image tag in the [static workflow](../../.github/workflows/explorer.yml) to the new package version.
+
 For a subpath, set `NEXT_PUBLIC_BASE_PATH=/flora` for both build and preview or tests. The output to publish is `out/`. See [deployment](../../docs/DEPLOYMENT.md) for the hosting contract.
 
 With the Docker demo running, use `pnpm measure` for the throttled mobile check and `pnpm screenshots` to regenerate the README images. Both default to the local root on port 8080.

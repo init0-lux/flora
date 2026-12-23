@@ -2,7 +2,7 @@
 
 Flora is a read-only explorer for the FLO blockchain. Start with a block height, transaction ID or address. From there you can follow a payment down to the output index, read the transaction’s FLO data, or export the rows behind a search.
 
-[Run the demo](#run-the-demo) · [Deploy static files](docs/DEPLOYMENT.md) · [Self-host live](#self-host-live) · [Verification](docs/VERIFICATION.md)
+[Open Flora](https://flora.init0.eu.org/) · [Run locally](#run-the-demo) · [Deploy static files](docs/DEPLOYMENT.md) · [Self-host live](#self-host-live) · [Verification](docs/VERIFICATION.md)
 
 The public build serves a fixed, reviewed set of records. To look up a transaction from your own application, run the live build against a FLO Core node you control.
 
