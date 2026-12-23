@@ -214,12 +214,34 @@ test("Trace identifies earlier context and avoids comparing different cards as r
   await expect(
     page.getByRole("button", { name: /Earlier context/ }),
   ).toContainText("Block 98");
-  await page.getByRole("link", { name: /Open account history/ }).click();
-  await page.getByRole("button", { name: "Compare", exact: true }).click();
-  await page.getByLabel("First record").selectOption(traceIDs[0]);
-  await page.getByLabel("Second record").selectOption(traceIDs[3]);
-  await expect(page.getByText(/different cards/)).toBeVisible();
-  await expect(page.getByText("Changed", { exact: true })).toHaveCount(0);
+  // Both histories have a Compare button. Stall the route and click the
+  // old one before Playwright can wait for the new one to become actionable.
+  const accountPath = path("address/" + traceAccount);
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/" + accountPath + "**", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  const compare = { name: "Compare", exact: true };
+  const card = page.getByRole("region", { name: "Card history" });
+  await expect(card.getByRole("button", compare)).toBeVisible();
+  await card.getByRole("link", { name: /Open account history/ }).click();
+  try {
+    await expect(card.getByText("Opening account history…")).toBeVisible();
+    await card.getByRole("button", compare).click({ force: true });
+    await expect(page).toHaveURL(
+      path("tx/" + traceIDs[0]) + "?tab=trace&view=graph",
+    );
+  } finally {
+    gate.resolve();
+  }
+  await expect(page).toHaveURL(accountPath + "?tab=trace");
+  const account = page.getByRole("region", { name: "Account history" });
+  await account.getByRole("button", compare).click();
+  await account.getByLabel("First record").selectOption(traceIDs[0]);
+  await account.getByLabel("Second record").selectOption(traceIDs[3]);
+  await expect(account.getByText(/different cards/)).toBeVisible();
+  await expect(account.getByText("Changed", { exact: true })).toHaveCount(0);
 });
 
 test("message links open Trace across pages and on the same transaction", async ({

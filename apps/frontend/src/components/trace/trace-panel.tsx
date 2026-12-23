@@ -3,11 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, GitBranch } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   useId,
   useRef,
   useState,
+  useTransition,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -241,7 +242,9 @@ function TraceCompare({
 }
 
 export function TracePanel(props: TracePanelProps) {
-  const { scope, id, load, cacheKey, coverageHref } = props;
+  const { scope, id, load, cacheKey, coverageHref, accountHref } = props;
+  const router = useRouter();
+  const [openingAccount, startOpeningAccount] = useTransition();
   const titleId = useId();
   const query = useQuery({
     queryKey: ["trace", cacheKey, scope, id],
@@ -283,7 +286,28 @@ export function TracePanel(props: TracePanelProps) {
           </button>
         </div>
       )}
-      {query.data && <TraceHistory {...props} data={query.data} />}
+      {query.data &&
+        accountHref &&
+        (openingAccount ? (
+          <p role="status">Opening account history…</p>
+        ) : (
+          <Link
+            prefetch={false}
+            href={accountHref}
+            onNavigate={(event) => {
+              event.preventDefault();
+              startOpeningAccount(() => router.push(accountHref));
+            }}
+          >
+            Open account history <ArrowUpRight aria-hidden="true" size={13} />
+          </Link>
+        ))}
+      {query.data && (
+        // A pushState from the outgoing view can cancel the pending route.
+        <div className={styles.trace} inert={openingAccount}>
+          <TraceHistory {...props} data={query.data} />
+        </div>
+      )}
       {query.data && (
         <footer className={styles.coverage}>
           <p>
@@ -407,7 +431,6 @@ function TraceHistory({
   scope,
   id,
   transactionHref,
-  accountHref,
 }: TracePanelProps & { data: TraceData }) {
   const params = useSearchParams();
   const inspector = useRef<HTMLElement>(null);
@@ -521,11 +544,6 @@ function TraceHistory({
 
   return (
     <>
-      {accountHref && (
-        <Link prefetch={false} href={accountHref}>
-          Open account history <ArrowUpRight aria-hidden="true" size={13} />
-        </Link>
-      )}
       {scope === "account" && records.length > 0 && (
         <fieldset className={styles.filters}>
           <legend>Filter account events</legend>
