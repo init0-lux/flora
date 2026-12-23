@@ -1,0 +1,639 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Flora live reads", "version": "1.0.0"},
+  "servers": [{"url": "/api/v1"}],
+  "paths": {
+    "/status": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Status"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/network": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Status"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/blocks": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Blocks",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Blocks"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/block/{id}": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/id"},
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Block",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Block"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/block-height/{height}": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/height"},
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Block",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Block"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/block/{hash}/txs": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/hash"},
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Feed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Feed"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/txs": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Feed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Feed"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/data": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Feed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Feed"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/tx/{txid}": {
+      "get": {
+        "parameters": [{"$ref": "#/components/parameters/txid"}],
+        "responses": {
+          "200": {
+            "description": "Transaction",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Transaction"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/address/{address}": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/address"},
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "History",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/History"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/address/{address}/txs": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/address"},
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "History",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/History"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/utxo/{address}": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/address"},
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Unspent",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Unspent"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/mempool": {
+      "get": {
+        "parameters": [
+          {"$ref": "#/components/parameters/page"},
+          {"$ref": "#/components/parameters/limit"},
+          {"$ref": "#/components/parameters/tip"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Pool",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pool"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/mempool/{txid}": {
+      "get": {
+        "parameters": [{"$ref": "#/components/parameters/txid"}],
+        "responses": {
+          "200": {
+            "description": "Pending",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pending"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/search/{query}": {
+      "get": {
+        "parameters": [{"$ref": "#/components/parameters/query"}],
+        "responses": {
+          "200": {
+            "description": "Lookup",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Lookup"}}}
+          },
+          "default": {
+            "description": "Error",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "hash": {
+        "in": "path",
+        "required": true,
+        "name": "hash",
+        "schema": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "txid": {
+        "in": "path",
+        "required": true,
+        "name": "txid",
+        "schema": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "address": {"in": "path", "required": true, "name": "address", "schema": {"type": "string"}},
+      "query": {"in": "path", "required": true, "name": "query", "schema": {"type": "string"}},
+      "id": {"in": "path", "required": true, "name": "id", "schema": {"type": "string"}},
+      "height": {"in": "path", "required": true, "name": "height", "schema": {"type": "integer", "minimum": 0}},
+      "page": {
+        "in": "query",
+        "required": false,
+        "name": "page",
+        "schema": {"type": "integer", "minimum": 1, "maximum": 10000000, "default": 1}
+      },
+      "limit": {
+        "in": "query",
+        "required": false,
+        "name": "limit",
+        "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+      },
+      "tip": {
+        "in": "query",
+        "required": false,
+        "name": "tip",
+        "schema": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "schemas": {
+      "Status": {
+        "type": "object",
+        "properties": {
+          "height": {"type": "integer", "format": "int64"},
+          "hash": {"type": "string"},
+          "nodeHeight": {"type": "integer", "format": "int64"},
+          "nodeHash": {"type": "string"},
+          "headers": {"type": "integer", "format": "int64"},
+          "observed": {"type": "string", "format": "date-time"},
+          "startHeight": {"type": "integer", "format": "int64"},
+          "network": {"type": "string"},
+          "state": {
+            "type": "string",
+            "enum": ["current", "catching-up", "reorganising", "stale", "starting", "unavailable"]
+          },
+          "fullHistory": {"type": "boolean"}
+        },
+        "required": [
+          "height",
+          "hash",
+          "nodeHeight",
+          "nodeHash",
+          "headers",
+          "observed",
+          "startHeight",
+          "network",
+          "state",
+          "fullHistory"
+        ]
+      },
+      "Lookup": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]},
+      "Error": {"type": "object", "properties": {"error": {"type": "string"}}, "required": ["error"]},
+      "Units": {
+        "type": "string",
+        "pattern": "^-?[0-9]+$",
+        "description": "Integer count of 0.00000001 FLO",
+        "examples": ["99999999"]
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "txid": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "height": {"type": "integer", "format": "int64"},
+          "position": {"type": "integer", "format": "int64"},
+          "size": {"type": "integer", "format": "int64"},
+          "time": {"type": "integer", "format": "int64"},
+          "total": {"$ref": "#/components/schemas/Units"},
+          "hasData": {"type": "boolean"},
+          "floData": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "net": {"$ref": "#/components/schemas/Units"}
+        },
+        "required": ["height", "position", "size", "time", "hasData", "txid", "total"]
+      },
+      "Blocks": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer", "format": "int64"},
+          "limit": {"type": "integer", "format": "int64"},
+          "itemsOnPage": {"type": "integer", "format": "int64"},
+          "total": {"type": "integer", "format": "int64"},
+          "totalPages": {"type": "integer", "format": "int64"},
+          "hasNext": {"type": "boolean"},
+          "tip": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "height": {"type": "integer", "format": "int64"},
+                "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "txCount": {"type": "integer", "format": "int64"},
+                "size": {"type": "integer", "format": "int64"},
+                "difficulty": {"type": "number"},
+                "time": {"type": "integer", "format": "int64"}
+              },
+              "required": ["height", "hash", "txCount", "size", "difficulty", "time"]
+            }
+          }
+        },
+        "required": ["page", "limit", "itemsOnPage", "hasNext", "tip", "items"]
+      },
+      "Block": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer", "format": "int64"},
+          "limit": {"type": "integer", "format": "int64"},
+          "itemsOnPage": {"type": "integer", "format": "int64"},
+          "total": {"type": "integer", "format": "int64"},
+          "totalPages": {"type": "integer", "format": "int64"},
+          "hasNext": {"type": "boolean"},
+          "tip": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Entry"}},
+          "height": {"type": "integer", "format": "int64"},
+          "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "txCount": {"type": "integer", "format": "int64"},
+          "size": {"type": "integer", "format": "int64"},
+          "difficulty": {"type": "number"},
+          "time": {"type": "integer", "format": "int64"},
+          "confirmations": {"type": "integer", "format": "int64"},
+          "previousBlockHash": {"type": "string"},
+          "nextBlockHash": {"type": "string"},
+          "merkleRoot": {"type": "string"},
+          "bits": {"type": "string"},
+          "nonce": {"type": "integer", "format": "int64"},
+          "version": {"type": "integer", "format": "int64"},
+          "chainwork": {"type": "string"}
+        },
+        "required": [
+          "page",
+          "limit",
+          "itemsOnPage",
+          "hasNext",
+          "tip",
+          "items",
+          "height",
+          "hash",
+          "txCount",
+          "size",
+          "difficulty",
+          "time",
+          "confirmations",
+          "previousBlockHash",
+          "nextBlockHash",
+          "merkleRoot",
+          "bits",
+          "nonce",
+          "version",
+          "chainwork"
+        ]
+      },
+      "Feed": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer", "format": "int64"},
+          "limit": {"type": "integer", "format": "int64"},
+          "itemsOnPage": {"type": "integer", "format": "int64"},
+          "total": {"type": "integer", "format": "int64"},
+          "totalPages": {"type": "integer", "format": "int64"},
+          "hasNext": {"type": "boolean"},
+          "tip": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Entry"}}
+        },
+        "required": ["page", "limit", "itemsOnPage", "hasNext", "tip", "items"]
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer", "format": "int64"},
+          "limit": {"type": "integer", "format": "int64"},
+          "itemsOnPage": {"type": "integer", "format": "int64"},
+          "total": {"type": "integer", "format": "int64"},
+          "totalPages": {"type": "integer", "format": "int64"},
+          "hasNext": {"type": "boolean"},
+          "tip": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Entry"}},
+          "address": {"type": "string"},
+          "received": {"$ref": "#/components/schemas/Units"},
+          "spent": {"$ref": "#/components/schemas/Units"},
+          "net": {"$ref": "#/components/schemas/Units"},
+          "balance": {"anyOf": [{"$ref": "#/components/schemas/Units"}, {"type": "null"}]}
+        },
+        "required": [
+          "page",
+          "limit",
+          "itemsOnPage",
+          "hasNext",
+          "tip",
+          "items",
+          "address",
+          "received",
+          "spent",
+          "balance",
+          "total",
+          "net"
+        ]
+      },
+      "Unspent": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer", "format": "int64"},
+          "limit": {"type": "integer", "format": "int64"},
+          "itemsOnPage": {"type": "integer", "format": "int64"},
+          "total": {"type": "integer", "format": "int64"},
+          "totalPages": {"type": "integer", "format": "int64"},
+          "hasNext": {"type": "boolean"},
+          "tip": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "txid": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "vout": {"type": "integer", "format": "int64"},
+                "units": {"$ref": "#/components/schemas/Units"},
+                "height": {"type": "integer", "format": "int64"},
+                "confirmations": {"type": "integer", "format": "int64"}
+              },
+              "required": ["height", "confirmations"]
+            }
+          },
+          "complete": {"type": "boolean"}
+        },
+        "required": ["page", "limit", "itemsOnPage", "hasNext", "tip", "items", "complete"]
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "txid": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "blockhash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "height": {"type": "integer", "format": "int64"},
+          "position": {"type": "integer", "format": "int64"},
+          "time": {"type": "integer", "format": "int64"},
+          "version": {"type": "integer", "format": "int64"},
+          "locktime": {"type": "integer", "format": "int64"},
+          "confirmations": {"type": "integer", "format": "int64"},
+          "size": {"type": "integer", "format": "int64"},
+          "total": {"$ref": "#/components/schemas/Units"},
+          "fee": {"anyOf": [{"$ref": "#/components/schemas/Units"}, {"type": "null"}]},
+          "floData": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "vin": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "txid": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "vout": {"type": "integer", "format": "int64"},
+                "coinbase": {"type": "string"},
+                "sequence": {"type": "integer", "format": "int64"},
+                "units": {"$ref": "#/components/schemas/Units"},
+                "addresses": {"type": "array", "items": {"type": "string"}}
+              },
+              "required": ["sequence", "addresses"]
+            }
+          },
+          "vout": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "n": {"type": "integer", "format": "int64"},
+                "units": {"$ref": "#/components/schemas/Units"},
+                "scriptPubKey": {
+                  "type": "object",
+                  "properties": {
+                    "addresses": {"type": "array", "items": {"type": "string"}},
+                    "type": {"type": "string"},
+                    "hex": {"type": "string"}
+                  },
+                  "required": ["addresses", "type", "hex"]
+                },
+                "spendableScript": {"type": "boolean"},
+                "spentBy": {
+                  "type": "object",
+                  "properties": {
+                    "txid": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                    "input": {"type": "integer", "format": "int64"}
+                  },
+                  "required": ["input"]
+                }
+              },
+              "required": ["n", "scriptPubKey", "spendableScript"]
+            }
+          }
+        },
+        "required": [
+          "blockhash",
+          "height",
+          "position",
+          "time",
+          "version",
+          "locktime",
+          "confirmations",
+          "size",
+          "fee",
+          "vin",
+          "txid",
+          "total",
+          "vout",
+          "floData"
+        ]
+      },
+      "Pool": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer", "format": "int64"},
+          "limit": {"type": "integer", "format": "int64"},
+          "itemsOnPage": {"type": "integer", "format": "int64"},
+          "total": {"type": "integer", "format": "int64"},
+          "totalPages": {"type": "integer", "format": "int64"},
+          "hasNext": {"type": "boolean"},
+          "tip": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "txid": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "size": {"type": "integer", "format": "int64"},
+                "time": {"type": "integer", "format": "int64"},
+                "fee": {"anyOf": [{"type": "number", "description": "Decimal FLO"}, {"type": "null"}]}
+              },
+              "required": ["size", "time", "fee"]
+            }
+          },
+          "observed": {"type": "string", "format": "date-time"}
+        },
+        "required": ["page", "limit", "itemsOnPage", "hasNext", "tip", "items", "observed"]
+      },
+      "Pending": {
+        "type": "object",
+        "properties": {
+          "transaction": {
+            "type": "object",
+            "description": "Decoded getrawtransaction result. Output values use decimal FLO."
+          },
+          "observed": {"type": "string", "format": "date-time"},
+          "fee": {"anyOf": [{"type": "number", "description": "Decimal FLO"}, {"type": "null"}]},
+          "time": {"type": "integer", "format": "int64"}
+        },
+        "required": ["transaction", "observed", "fee", "time"]
+      }
+    }
+  }
+}

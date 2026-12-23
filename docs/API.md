@@ -13,7 +13,7 @@ For a transaction, open `/tx/{txid}#output-0` in a browser or fetch `/api/v1/tx/
 
 ## Version 1
 
-Paths are relative to `/api/v1`. Hashes are full lowercase hex. Address lookups are case sensitive. The [implementation](../packages/live/http.go) and [contract checks](../packages/live/http_test.go) cover the supported reads.
+Download the [OpenAPI 3.1 description](api-v1.json). Paths are relative to `/api/v1`. Hashes are full lowercase hex. Address lookups are case sensitive. The [implementation](../packages/live/http.go) and [contract checks](../packages/live/http_test.go) cover the supported reads.
 
 | Path | Result |
 | --- | --- |

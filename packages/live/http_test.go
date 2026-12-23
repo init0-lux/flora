@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/init0/flora/packages/flo"
@@ -86,6 +88,9 @@ func TestHTTP(t *testing.T) {
 }
 
 func (c *chain) GetRawTransaction(_ context.Context, txid string) (*flo.Transaction, error) {
+	if txid == id(321) {
+		return &flo.Transaction{TxID: txid, Size: 250}, nil
+	}
 	for _, b := range c.blocks {
 		var txs []flo.Transaction
 		if err := json.Unmarshal(b.Tx, &txs); err != nil {
@@ -147,5 +152,68 @@ func TestPartialHistory(t *testing.T) {
 	}
 	if _, err := New(ctx, db, c, "main", 2); err == nil {
 		t.Fatal("reopened a different network")
+	}
+}
+
+// Exercise every documented versioned route against the same indexed fixture.
+func TestOpenAPIReads(t *testing.T) {
+	var spec struct {
+		Paths map[string]struct {
+			Get struct {
+				Responses map[string]struct {
+					Content map[string]struct {
+						Schema struct {
+							Ref string `json:"$ref"`
+						}
+					}
+				}
+			}
+		}
+		Components struct {
+			Schemas map[string]struct{ Required []string }
+		}
+	}
+	raw, err := os.ReadFile("../../docs/api-v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal(raw, &spec); err != nil || len(spec.Paths) != 15 {
+		t.Fatal("unexpected API inventory", err)
+	}
+	pool := testDB(t)
+	c := new(chain)
+	c.add(1, 0)
+	c.add(2, 0)
+	c.add(3, 2)
+	idx, err := New(context.Background(), pool, c, "regtest", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	syncAll(t, idx)
+	api := idx.Handler()
+	for route, op := range spec.Paths {
+		t.Run(route, func(t *testing.T) {
+			txid := id(203)
+			if strings.HasPrefix(route, "/mempool/") {
+				txid = id(321)
+			}
+			path := strings.NewReplacer("{id}", id(2), "{height}", "1", "{hash}", id(3), "{address}", "Fsender", "{txid}", txid, "{query}", id(203)).Replace(route)
+			w := httptest.NewRecorder()
+			api.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1"+path, nil))
+			var body object
+			if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &body) != nil {
+				t.Fatalf("%s: %d %s", path, w.Code, w.Body)
+			}
+			ref := op.Get.Responses["200"].Content["application/json"].Schema.Ref
+			schema, ok := spec.Components.Schemas[strings.TrimPrefix(ref, "#/components/schemas/")]
+			if !ok || len(schema.Required) == 0 {
+				t.Fatal("missing response schema", ref)
+			}
+			for _, key := range schema.Required {
+				if _, ok := body[key]; !ok {
+					t.Errorf("missing %s", key)
+				}
+			}
+		})
 	}
 }
