@@ -249,6 +249,22 @@ test("network chart opens the selected full UTC day", async ({ page }) => {
 test("keyboard chart drilldown matches a sub-day bucket and restores selection and scroll", async ({
   page,
 }) => {
+  await checkChartHistory(page);
+});
+
+test("offline banner preserves chart scroll on back navigation", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "onLine", { get: () => false });
+  });
+  await checkChartHistory(page);
+  await expect(
+    page.getByText("Offline. Reconnect to open other pages."),
+  ).toBeVisible();
+});
+
+async function checkChartHistory(page: Page) {
   await page.goto(root + "network/?range=1h&metric=transfers");
   const chart = page.getByRole("region", { name: "Network charts" });
   await expect(chart.getByLabel("Metric")).toHaveValue("transfers");
@@ -303,7 +319,7 @@ test("keyboard chart drilldown matches a sub-day bucket and restores selection a
     .toBeLessThan(5);
   await page.reload();
   await expect(point).toHaveAttribute("aria-pressed", "true");
-});
+}
 
 test.describe("touch chart navigation", () => {
   test.use({ hasTouch: true });

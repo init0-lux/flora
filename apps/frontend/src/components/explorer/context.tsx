@@ -62,6 +62,15 @@ function useLocal<T>(key: string, fallback: T) {
   }
   return [value, update, available] as const;
 }
+function subscribeConnectivity(onChange: () => void) {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+}
+
 const empty: string[] = [];
 function useSession(db: Explorer) {
   const [prefs, setPrefs, canStore] = useLocal("flora:settings", defaults);
@@ -77,17 +86,12 @@ function useSession(db: Explorer) {
   const [notice, notify] = useState<Notice>();
   const [query, setQuery] = useState("");
   const [manual, setManual] = useState("");
-  const [offline, setOffline] = useState(false);
-  useEffect(() => {
-    const read = () => setOffline(!navigator.onLine);
-    read();
-    window.addEventListener("online", read);
-    window.addEventListener("offline", read);
-    return () => {
-      window.removeEventListener("online", read);
-      window.removeEventListener("offline", read);
-    };
-  }, []);
+  // Include the banner before restoring scroll on client-side navigation.
+  const offline = useSyncExternalStore(
+    subscribeConnectivity,
+    () => !navigator.onLine,
+    () => false,
+  );
   useEffect(() => {
     if (notice) {
       const timeout = setTimeout(
