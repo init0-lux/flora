@@ -1,16 +1,39 @@
 # Contributing to Flora
 
-Start with the [product requirements](docs/PRD.md) and [frontend setup](apps/frontend/README.md). Include the route, edition, expected result and steps to reproduce a bug. Use fictional records for screenshots of potentially personal data.
+For a bug report, include the build (static or live), revision, steps to reproduce, expected result and what happened. For UI issues, add the browser and viewport. Use a synthetic example if a URL or screenshot could identify someone. Follow [private reporting](SECURITY.md) for sensitive issues.
 
-## Before a change
+## Static explorer
 
-- Keep read-only exploration usable without optional art or Trace. Check long IDs, keyboard focus, narrow screens and dark mode.
-- Use full typed identifiers in links. Keep values in integer base units. Preserve unknowns, exact output indexes and the snapshot cutoff.
-- Put reproducible examples in the [garden fixture](apps/frontend/src/lib/garden.ts). Avoid committing raw API responses, credentials, private intake files or unreviewed payloads.
-- A published edition is immutable. Give changed records a new ID and retain the prior release for shared URLs. Follow the [source review](apps/frontend/snapshot/README.md) and [hosting guide](docs/DEPLOYMENT.md).
+Start with the [frontend setup and code map](apps/frontend/README.md). Use the [garden fixture](apps/frontend/src/lib/garden.ts) for reproducible examples. The static site needs no Go services.
 
-## Checks
+From `apps/frontend`, install dependencies and Chromium once. Run the following checks after editing. Playwright serves the **last export** from `out/`, so rebuild before testing a UI change.
 
-From `apps/frontend`, run `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e` with Playwright Chromium installed. Include a regression test for changed behavior. For visual changes, include desktop and phone screenshots. For Go changes, run `go test ./...` and `go vet ./...` at the repository root and describe any external services used.
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm lint && pnpm typecheck && pnpm test
+pnpm build && pnpm e2e
+```
 
-Report a sensitive data exposure privately to the maintainer. Avoid reproducing the content in a public issue.
+For links, routing or asset changes, also run the [subpath checks](docs/DEPLOYMENT.md#validate-the-hosted-copy). They replace the root export. Run `pnpm build` again with the base path unset to restore it.
+
+Keep ordinary lookups usable with Trace and artwork disabled. Check keyboard focus, long identifiers, narrow screens and dark mode. A published edition is immutable. Follow the [source review](apps/frontend/snapshot/README.md) before adding a new one and keep earlier links working.
+
+## Live explorer
+
+The current service starts in [apps/live](apps/live/main.go). Its [indexer and read API](packages/live) use PostgreSQL directly. The original scanner, writer and Fiber API belong to the legacy stack.
+
+With Go 1.25, run these from the repository root.
+
+```sh
+go vet ./...
+go test ./...
+```
+
+**Database tests skip when `FLORA_TEST_DATABASE_URL` is unset.** For indexing or API changes, point it at a disposable PostgreSQL 17 database and run `go test -race -count=1 ./packages/live ./packages/flo`. The [live checks](docs/LIVE.md#test-locally) explain the separate node and browser tests. Update the [API guide](docs/API.md) and [OpenAPI document](docs/api-v1.json) when the contract changes.
+
+## Pull requests
+
+Explain the user-visible change, how to reproduce the old behavior and which checks you ran. Add a regression test for a fix. Include desktop and phone screenshots for visual changes. Describe any service, node or dataset needed to repeat the test.
+
+Preserve full identifiers, integer base units and exact output indexes. Keep an unknown balance distinct from zero. A reference in a message and a payment input describe different relationships.

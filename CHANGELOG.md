@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keeps Trace on the selected account when a second click lands on the previous card during navigation.
+- Tests the static export at the domain root and under `/flora/` before publishing the root build to GitHub Pages.
 - Adds a [self-hosted explorer](docs/LIVE.md) with an ordered Go indexer, PostgreSQL, same-origin UI and [read API](docs/API.md).
 - Preserves exact FLO amounts, application messages and output zero. Reconciles chain replacements and resumes from committed history.
 - Separates incomplete history and unavailable data from known zero balances. Keeps the static deployment independent.

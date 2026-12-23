@@ -4,7 +4,13 @@ Flora is a read-only explorer for the FLO blockchain. Start with a block height,
 
 [Open Flora](https://flora.init0.eu.org/) · [Run locally](#run-the-demo) · [Deploy static files](docs/DEPLOYMENT.md) · [Self-host live](#self-host-live) · [Verification](docs/VERIFICATION.md)
 
-The public build serves a fixed, reviewed set of records. To look up a transaction from your own application, run the live build against a FLO Core node you control.
+The public site is a snapshot. Try [block 8,632,197](https://flora.init0.eu.org/s/mainnet-v1/block/8632197/) for an actual spend or [the synthetic edition](https://flora.init0.eu.org/s/garden-v1/) for branching card histories.
+
+| What you need | Where to start | Coverage |
+| --- | --- | --- |
+| Explore the sample or change the UI | [Static demo](#run-the-demo) or [frontend setup](apps/frontend/README.md) | Two fixed editions. No node, database or runtime API. |
+| Index your own node | [Live installation](docs/LIVE.md) | Confirmed history from the configured height and the node’s mempool. Tested on [regtest](docs/VERIFICATION.md#live-explorer). Mainnet sizing and throughput remain unmeasured. |
+| Integrate an application | [Read API](docs/API.md) and [OpenAPI schema](docs/api-v1.json) | Self-hosted only. The compatibility routes cover a subset of confirmed reads. |
 
 ![Flora showing the mainnet capture, search and recent transactions](docs/images/overview.png)
 
@@ -71,18 +77,17 @@ Use [the live Compose file](docker-compose.live.yml) for this installation. The 
 
 ## Development
 
-Use Go 1.25 for the services and Node.js 22 or 24 with pnpm 10.28 for the frontend.
+For the static frontend, use Node.js 22 or 24 and pnpm 10.28.0. From the repository root, run
 
 ```sh
-go test ./...
 cd apps/frontend
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The development site runs on [localhost:3000](http://localhost:3000). The [frontend guide](apps/frontend/README.md) covers production builds, Playwright, mobile measurements and screenshot generation.
+The development site runs on [localhost:3000](http://localhost:3000). The [frontend guide](apps/frontend/README.md) covers production builds, Playwright, mobile measurements and screenshots. For the Go services, start with the [contributor checks](CONTRIBUTING.md#live-explorer) and [native setup](docs/LIVE.md#native-process).
 
-[Contributing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md) · [Product requirements](docs/PRD.md)
+[Contributing](CONTRIBUTING.md) · [Reporting sensitive issues](SECURITY.md) · [Release notes](CHANGELOG.md) · [Product requirements](docs/PRD.md)
 
 ## Reuse
 
