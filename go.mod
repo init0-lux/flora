@@ -1,4 +1,4 @@
-module github.com/init0/flora
+module github.com/init0-lux/flora
 
 go 1.25.0
 

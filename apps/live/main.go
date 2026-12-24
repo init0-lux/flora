@@ -15,8 +15,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/init0/flora/packages/flo"
-	"github.com/init0/flora/packages/live"
+	"github.com/init0-lux/flora/packages/flo"
+	"github.com/init0-lux/flora/packages/live"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

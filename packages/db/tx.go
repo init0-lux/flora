@@ -5,7 +5,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/init0/flora/packages/db/repository"
+	"github.com/init0-lux/flora/packages/db/repository"
 )
 
 // WithTx executes a function within a database transaction. If the function

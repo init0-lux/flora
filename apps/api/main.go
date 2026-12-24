@@ -13,12 +13,12 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/init0/flora/packages/config"
-	"github.com/init0/flora/packages/db"
-	"github.com/init0/flora/packages/db/repository"
-	"github.com/init0/flora/packages/flo"
-	"github.com/init0/flora/packages/logger"
-	"github.com/init0/flora/packages/shared"
+	"github.com/init0-lux/flora/packages/config"
+	"github.com/init0-lux/flora/packages/db"
+	"github.com/init0-lux/flora/packages/db/repository"
+	"github.com/init0-lux/flora/packages/flo"
+	"github.com/init0-lux/flora/packages/logger"
+	"github.com/init0-lux/flora/packages/shared"
 
 	"github.com/prometheus/client_golang/prometheus"
 )

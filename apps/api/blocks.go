@@ -6,7 +6,7 @@ import (
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/init0/flora/packages/db/repository"
+	"github.com/init0-lux/flora/packages/db/repository"
 )
 
 // BlockResponse mirrors the Blockbook block detail shape.

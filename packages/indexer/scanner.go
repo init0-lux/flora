@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/init0/flora/packages/eventbus"
-	"github.com/init0/flora/packages/flo"
-	"github.com/init0/flora/packages/models"
+	"github.com/init0-lux/flora/packages/eventbus"
+	"github.com/init0-lux/flora/packages/flo"
+	"github.com/init0-lux/flora/packages/models"
 )
 
 const (

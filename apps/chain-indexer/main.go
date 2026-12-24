@@ -8,12 +8,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/init0/flora/packages/indexer"
+	"github.com/init0-lux/flora/packages/indexer"
 
-	"github.com/init0/flora/packages/config"
-	"github.com/init0/flora/packages/eventbus"
-	"github.com/init0/flora/packages/flo"
-	"github.com/init0/flora/packages/logger"
+	"github.com/init0-lux/flora/packages/config"
+	"github.com/init0-lux/flora/packages/eventbus"
+	"github.com/init0-lux/flora/packages/flo"
+	"github.com/init0-lux/flora/packages/logger"
 )
 
 func main() {

@@ -7,7 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/init0/flora/packages/db/repository"
+	"github.com/init0-lux/flora/packages/db/repository"
 )
 
 // AddressResponse mirrors the Blockbook address shape.

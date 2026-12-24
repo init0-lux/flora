@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/init0/flora/packages/eventbus"
-	"github.com/init0/flora/packages/models"
+	"github.com/init0-lux/flora/packages/eventbus"
+	"github.com/init0-lux/flora/packages/models"
 )
 
 // detectReorg checks whether the chain at the given hash matches the expected

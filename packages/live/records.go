@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/init0/flora/packages/flo"
+	"github.com/init0-lux/flora/packages/flo"
 	"github.com/jackc/pgx/v5"
 )
 

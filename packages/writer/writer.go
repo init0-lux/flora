@@ -7,10 +7,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/init0/flora/packages/db"
-	"github.com/init0/flora/packages/db/repository"
-	"github.com/init0/flora/packages/eventbus"
-	"github.com/init0/flora/packages/models"
+	"github.com/init0-lux/flora/packages/db"
+	"github.com/init0-lux/flora/packages/db/repository"
+	"github.com/init0-lux/flora/packages/eventbus"
+	"github.com/init0-lux/flora/packages/models"
 )
 
 // Writer consumes events from NATS and maintains the serving tables in PostgreSQL.

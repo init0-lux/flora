@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/init0/flora/packages/eventbus"
-	"github.com/init0/flora/packages/flo"
-	"github.com/init0/flora/packages/models"
+	"github.com/init0-lux/flora/packages/eventbus"
+	"github.com/init0-lux/flora/packages/flo"
+	"github.com/init0-lux/flora/packages/models"
 )
 
 // mockFLO is a minimal FLO client that returns canned responses.
