@@ -103,7 +103,7 @@ Compare a saved transaction, its output index and the receiving address on both 
 
 ## Browser and API
 
-Serve the live application at the origin root. Forward all paths to the explorer, including `/_next/`, API requests and direct record URLs. Terminate TLS and enforce request limits at the proxy. Avoid shared API caching and logging raw searches. Protect internal access while evaluating the deployment.
+Serve the live application at the origin root. Forward all paths to the explorer, including `/_next/`, API requests and direct record URLs. Terminate TLS and enforce request limits at the proxy. Avoid shared API caching and logging raw searches. Protect internal access while evaluating the deployment. Any website open in a browser that can reach the explorer can read `/api/`, because the API allows every origin. This includes explorers on a loopback or private address without an authenticating proxy.
 
 **Live content differs from the reviewed snapshot.** Anyone with access can retrieve raw FLO messages, including personal or application data. The UI renders payloads as text. Review access, retention and redistribution before exposing the service. A transaction’s inputs describe funding. They do not establish who owns a FloCard or which application record it revises.
 

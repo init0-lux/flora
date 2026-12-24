@@ -149,6 +149,9 @@ func (d reader) address(address string, legacy bool) (object, error) {
 	return p, nil
 }
 
+// The compatibility route returns whole lists. Larger ones are refused, never truncated.
+const maxLegacyUTXO = 10000
+
 func (d reader) utxos(address string, legacy bool) (any, error) {
 	const from = ` FROM live.outputs o JOIN live.txs t USING(txid) WHERE o.address=$1 AND NOT EXISTS (SELECT FROM live.spends s WHERE s.prev=o.txid AND s.vout=o.n)`
 	var total int64
@@ -164,6 +167,9 @@ func (d reader) utxos(address string, legacy bool) (any, error) {
 		if !known {
 			return nil, missing
 		}
+	}
+	if legacy && !d.req.URL.Query().Has("pageSize") {
+		d.limit = maxLegacyUTXO
 	}
 	if legacy && total > int64(d.limit) {
 		return nil, problem{422, "Use the paginated UTXO endpoint for this address."}

@@ -155,6 +155,66 @@ func TestPartialHistory(t *testing.T) {
 	}
 }
 
+// Browser apps on other origins read the API directly, including its errors.
+func TestCrossOriginReads(t *testing.T) {
+	i, err := New(context.Background(), testDB(t), new(chain), "regtest", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]int{"/api/v1/status": 200, "/api/address/Fsender": 503} {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("GET", path, nil)
+		r.Header.Set("Origin", "https://wallet.example")
+		i.Handler().ServeHTTP(w, r)
+		h := w.Result().Header
+		if w.Code != want || h.Get("Access-Control-Allow-Origin") != "*" || h.Get("Access-Control-Expose-Headers") != "X-Flora-Tip" {
+			t.Errorf("%s: %d %v", path, w.Code, h)
+		}
+	}
+}
+
+// RanchiMall's client sends no pageSize and expects every unspent output.
+func TestLegacyUTXO(t *testing.T) {
+	pool := testDB(t)
+	ctx := context.Background()
+	c := new(chain)
+	c.add(1, 0)
+	i, err := New(ctx, pool, c, "regtest", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	syncAll(t, i)
+	add := func(from, to int) {
+		t.Helper()
+		if _, err := pool.Exec(ctx, `INSERT INTO live.outputs(txid,n,amount,address) SELECT txid,n,1,'Fmany' FROM live.txs, generate_series($1::int,$2::int) n`, from, to); err != nil {
+			t.Fatal(err)
+		}
+	}
+	get := func(query string) (int, []object) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		i.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/api/utxo/Fmany"+query, nil))
+		var items []object
+		if w.Code == 200 {
+			if err := json.Unmarshal(w.Body.Bytes(), &items); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return w.Code, items
+	}
+	add(1000, 1000+maxLegacyUTXO-1)
+	if code, items := get("?confirmed=true"); code != 200 || len(items) != maxLegacyUTXO {
+		t.Fatalf("complete list: %d, %d items", code, len(items))
+	}
+	if code, _ := get("?pageSize=25"); code != 422 {
+		t.Fatalf("explicit bound: %d", code)
+	}
+	add(1000+maxLegacyUTXO, 1000+maxLegacyUTXO)
+	if code, _ := get(""); code != 422 {
+		t.Fatalf("over the cap: %d", code)
+	}
+}
+
 // Exercise every documented versioned route against the same indexed fixture.
 func TestOpenAPIReads(t *testing.T) {
 	var spec struct {

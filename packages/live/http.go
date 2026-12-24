@@ -62,7 +62,12 @@ func (i *Index) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { send(w, 200, object{"alive": true}) })
 	mux.HandleFunc("GET /ready", i.serve)
-	mux.HandleFunc("GET /api/", i.serve)
+	mux.HandleFunc("GET /api/", func(w http.ResponseWriter, r *http.Request) {
+		// Public chain data without cookies or credentials, so any origin may read it.
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Expose-Headers", "X-Flora-Tip")
+		i.serve(w, r)
+	})
 	return mux
 }
 func (i *Index) serve(w http.ResponseWriter, r *http.Request) {

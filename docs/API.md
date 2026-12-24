@@ -1,6 +1,6 @@
 # Flora live read API
 
-Start with [a running live explorer](LIVE.md). The public snapshot has no API. Use the same origin as the browser. All routes below accept GET and return JSON.
+Start with [a running live explorer](LIVE.md). The public snapshot has no API. Browser apps on any origin can read `/api/` with plain GET requests. The API sends `Access-Control-Allow-Origin: *`, exposes `X-Flora-Tip` and accepts no credentials. All routes below accept GET and return JSON.
 
 ```sh
 base=http://127.0.0.1:8080
@@ -41,8 +41,8 @@ The unversioned routes support a limited confirmed-history adapter for the [Ranc
 
 - `/api/address/{address}?details=txs&page=1&pageSize=25` returns `txs`, `txApperances`, `page` and `totalPages`. The spelling of `txApperances` is intentional. Balance and aggregate credit and debit fields use decimal FLO.
 - `/api/tx/{txid}` includes `vin[].addresses`, `vout[].scriptPubKey.addresses` and `floData`.
-- `/api/utxo/{address}` returns an array with `amount` in decimal FLO. If the result exceeds `pageSize`, the server returns 422 to avoid silently truncating it. Use the versioned endpoint to page.
+- `/api/utxo/{address}` returns an array with `amount` in decimal FLO. Without `pageSize` it holds every confirmed unspent output, up to 10,000. A longer list, or one exceeding an explicit `pageSize`, returns 422 instead of a truncated result. Use the versioned endpoint to page.
 
-The adapter omits unconfirmed history, arbitrary query filters, broadcasting and wallet operations. Use a same-origin gateway for browser integrations. Validate representative payloads, pagination and error behavior with the consuming application before routing traffic. No partner acceptance or general Blockbook compatibility is implied.
+The adapter omits unconfirmed history, arbitrary query filters, broadcasting and wallet operations. Validate representative payloads, pagination and error behavior with the consuming application before routing traffic. No partner acceptance or general Blockbook compatibility is implied.
 
 The older [Fiber service](../apps/api/main.go) runs separately. Clients moving to the live service should consume the page envelope, use `path` for search, handle null coverage fields and distinguish a missing address from an unavailable database.
