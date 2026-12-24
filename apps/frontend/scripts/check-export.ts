@@ -10,6 +10,7 @@ import { ids, lookup, paths, link } from "../src/lib/catalog";
 import { mainID } from "../src/lib/snapshot";
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const html = (route: string) => join("out", route, "index.html");
+const site = "https://flora.init0.eu.org";
 const urls = ids.flatMap((id) =>
   paths(lookup(id)).map((parts) => link(id, parts.join("/"))),
 );
@@ -20,6 +21,21 @@ for (const file of entries) {
   const doc = readFileSync(file, "utf8");
   if (!/<h1[ >]/.test(doc) || !doc.includes("Flora"))
     throw Error("Missing prerendered content in " + file);
+  const tag = (name: string) =>
+    doc.match(
+      new RegExp('<meta (?:property|name)="' + name + '" content="([^"]+)"'),
+    )?.[1];
+  for (const name of ["og:title", "og:description", "og:image:alt"])
+    if (!tag(name)) throw Error(file + " missing " + name);
+  if (tag("twitter:card") !== "summary_large_image")
+    throw Error(file + " missing the large link preview");
+  // Crawlers need an absolute address, and it has to be a file we ship.
+  const image = tag("og:image") || "";
+  if (
+    !image.startsWith(site + prefix + "/") ||
+    !existsSync(join("out", image.slice((site + prefix).length).split("?")[0]))
+  )
+    throw Error(file + " has no usable og:image: " + image);
   for (const [, raw] of doc.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
     const path = decodeURIComponent(raw.split(/[?#]/)[0]);
     if (!path.startsWith(prefix + "/")) throw Error("Outside base path " + raw);

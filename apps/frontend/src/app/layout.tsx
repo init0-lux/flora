@@ -33,6 +33,7 @@ const mono = localFont({
 import "./globals.css";
 import { Providers } from "../lib/providers";
 export const metadata = {
+  metadataBase: new URL("https://flora.init0.eu.org"),
   title: "Flora · FLO blockchain explorer",
   description:
     "Explore a historical window of the FLO blockchain. Follow transfers, read messages and inspect blocks with Flora.",
